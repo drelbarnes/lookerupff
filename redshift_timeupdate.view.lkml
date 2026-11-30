@@ -374,7 +374,7 @@ view: redshift_timeupdate {
               on cast(a.video_id as integer) = b.id
               where a.user_id is not null
               and b.duration > 0
-              ),
+              )
 
               union all
 
@@ -392,13 +392,14 @@ view: redshift_timeupdate {
                 , case when series is null and upper(collection) = upper(b.title) then 'movie'  when series is not null then 'series' else 'other' end as type
                 , a.timestamp
                 , b.duration * 60 as duration
-                , max(timecode) as timecode as timecode
+                , max(timecode) as timecode
                 , 'Xbox_2' AS source
               from xbox.video_content_playing as a
               inner join a2 as b
               on cast(a.video_id as integer) = b.id
               where a.user_id is not null
               and b.duration > 0
+              group by 1,2,3,4,5,6,7,8,9,10,11,12
               )),
 
               timeupdate as
