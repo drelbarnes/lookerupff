@@ -1,7 +1,8 @@
 view: other_marketing_spend {
   derived_table: {
     sql:
-      with apple_search as (
+      with
+      /*apple_search as (
         select safe_cast(date as timestamp) as date,
         sum(cost) as spend,
         'Apple Search Ads' as channel
@@ -57,13 +58,13 @@ view: other_marketing_spend {
         from (select date, spend from customers.samsung group by 1,2)
         group by 1,3
       )
-      /*, pinterest as (
+      , pinterest as (
         select safe_cast(date as timestamp) as date,
         sum(cost) as spend,
         'Pinterest' as channel
         from (select date, cost from customers.pinterest group by 1,2)
         group by 1,3
-      )*/
+      )
       , iheart as (
         select safe_cast(date as timestamp) as date,
         sum(cost) as spend,
@@ -119,11 +120,11 @@ view: other_marketing_spend {
         , channel
         from samsung
         union all
-        /*select date
+        select date
         , spend
         , channel
         from pinterest
-        union all*/
+        union all
         select date
         , spend
         , channel
@@ -134,10 +135,9 @@ view: other_marketing_spend {
         , channel
         from radio
       )
-      , outer_query as (
+      , */outer_query as (
       SELECT * FROM `up-faith-and-family-216419.http_api.other_marketing_spend`
-      union all
-      select cast(date as date), spend, channel from all_spend
+
       )
       select * from outer_query
       ;;

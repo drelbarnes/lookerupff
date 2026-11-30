@@ -107,6 +107,11 @@
 #     content_subscription_subscription_items_0_item_price_id
 #   payment_succeeded / payment_failed / subscription_renewed:
 #     content_subscription_created_at, content_subscription_activated_at (epoch)
+#   payment_succeeded / payment_failed: content_transaction_date (epoch).
+#     Charge attempts are ordered by transaction time, not webhook time:
+#     success and decline webhooks often arrive in the same minute and in the
+#     wrong order (2,450 invoices in a 45-day check), which made a later
+#     success look like the first attempt.
 #   subscription_renewed / subscription_cancelled:
 #     id, content_customer_id, content_subscription_id
 #   Segment checkout tables (javascript_upentertainment_checkout schema):
@@ -133,7 +138,11 @@ view: payment_gateway {
         COALESCE(bk.has_stripe_backup, 0) AS has_stripe_backup,
 
       CASE WHEN ev.is_payment_event = 1 THEN
-      ROW_NUMBER() OVER (PARTITION BY ev.attempt_group ORDER BY ev.event_ts, ev.event_id)
+      ROW_NUMBER() OVER (
+      PARTITION BY ev.attempt_group
+      ORDER BY COALESCE(ev.txn_ts, ev.event_ts),
+      CASE WHEN ev.event_type = 'payment_failed' THEN 0 ELSE 1 END,
+      ev.event_id)
       END AS attempt_number,
 
       CASE WHEN ev.is_payment_event = 1 THEN
@@ -151,12 +160,12 @@ view: payment_gateway {
       END AS invoice_paid,
 
       CASE WHEN ev.is_payment_event = 1 THEN
-      MIN(CASE WHEN ev.event_type = 'payment_failed' THEN ev.event_ts END)
+      MIN(CASE WHEN ev.event_type = 'payment_failed' THEN COALESCE(ev.txn_ts, ev.event_ts) END)
       OVER (PARTITION BY ev.attempt_group)
       END AS invoice_first_failure_ts,
 
       CASE WHEN ev.is_payment_event = 1 THEN
-      MIN(CASE WHEN ev.event_type = 'payment_succeeded' THEN ev.event_ts END)
+      MIN(CASE WHEN ev.event_type = 'payment_succeeded' THEN COALESCE(ev.txn_ts, ev.event_ts) END)
       OVER (PARTITION BY ev.attempt_group)
       END AS invoice_first_success_ts,
 
@@ -233,7 +242,8 @@ view: payment_gateway {
       TIMESTAMP 'epoch' + content_subscription_activated_at * INTERVAL '1 second'  AS subscription_activated_at,
       NULL::VARCHAR(128)                                            AS anonymous_id,
       NULL::VARCHAR(64)                                             AS ip_address,
-      NULL::VARCHAR(1024)                                           AS checkout_error_message
+      NULL::VARCHAR(1024)                                           AS checkout_error_message,
+      TIMESTAMP 'epoch' + content_transaction_date * INTERVAL '1 second'  AS txn_ts
       FROM chargebee_webhook_events.payment_succeeded
       WHERE content_subscription_subscription_items_0_item_price_id LIKE '%UP%'
 
@@ -270,7 +280,8 @@ view: payment_gateway {
       TIMESTAMP 'epoch' + content_subscription_activated_at * INTERVAL '1 second',
       NULL::VARCHAR(128),
       NULL::VARCHAR(64),
-      NULL::VARCHAR(1024)
+      NULL::VARCHAR(1024),
+      TIMESTAMP 'epoch' + content_transaction_date * INTERVAL '1 second'
       FROM chargebee_webhook_events.payment_failed
       WHERE content_subscription_subscription_items_0_item_price_id LIKE '%UP%'
 
@@ -303,7 +314,8 @@ view: payment_gateway {
       TIMESTAMP 'epoch' + content_subscription_activated_at * INTERVAL '1 second',
       NULL::VARCHAR(128),
       NULL::VARCHAR(64),
-      NULL::VARCHAR(1024)
+      NULL::VARCHAR(1024),
+      NULL::TIMESTAMP
       FROM chargebee_webhook_events.subscription_renewed
       -- same product filter as payment events so the dunning rate's
       -- numerator and denominator cover the same subscriptions
@@ -336,7 +348,8 @@ view: payment_gateway {
       j.subscription_activated_at,
       NULL::VARCHAR(128),
       NULL::VARCHAR(64),
-      NULL::VARCHAR(1024)
+      NULL::VARCHAR(1024),
+      NULL::TIMESTAMP
       FROM (
       SELECT
       c.*,
@@ -407,7 +420,8 @@ view: payment_gateway {
       NULL::TIMESTAMP, NULL::TIMESTAMP,
       anonymous_id::VARCHAR(128),
       context_ip::VARCHAR(64),
-      NULL::VARCHAR(1024)
+      NULL::VARCHAR(1024),
+      NULL::TIMESTAMP
       FROM (
       SELECT
       id, anonymous_id, context_ip, received_at,
@@ -437,7 +451,8 @@ view: payment_gateway {
       NULL::TIMESTAMP, NULL::TIMESTAMP,
       anonymous_id::VARCHAR(128),
       ip_address::VARCHAR(64),
-      error_message::VARCHAR(1024)
+      error_message::VARCHAR(1024),
+      NULL::TIMESTAMP
       FROM javascript_upentertainment_checkout.subscribe_card_error
       WHERE anonymous_id IS NOT NULL
 
@@ -457,7 +472,8 @@ view: payment_gateway {
       NULL::TIMESTAMP, NULL::TIMESTAMP,
       anonymous_id::VARCHAR(128),
       context_ip::VARCHAR(64),
-      NULL::VARCHAR(1024)
+      NULL::VARCHAR(1024),
+      NULL::TIMESTAMP
       FROM javascript_upentertainment_checkout.order_completed
       WHERE anonymous_id IS NOT NULL
 
@@ -752,7 +768,7 @@ view: payment_gateway {
     group_label: "Decline Detail"
     label: "Decline Category"
     type: string
-    description: "Decline messages grouped by what can be done about them. Values: Soft decline - insufficient funds; Hard decline - card unusable (closed, expired, lost/stolen, no account, lifecycle); Fraud / risk; PayPal agreement / instrument; Issuer refusal (do not honor, call issuer, policy, restriction); Processor decline (generic); Other. Use this first for any 'why are payments failing' question. Also called: decline type, failure reason, root cause."
+    description: "Decline messages grouped by what can be done about them. Values: Soft decline - insufficient funds; Hard decline - card unusable (closed, expired, lost/stolen, no account, lifecycle); Fraud / risk; PayPal agreement / instrument (incl. payer cannot pay); Issuer refusal (do not honor, call issuer, policy, restriction); Processor decline (generic); Other. Use this first for any 'why are payments failing' question. Also called: decline type, failure reason, root cause."
     suggestions: ["Soft decline - insufficient funds", "Hard decline - card unusable", "Fraud / risk", "PayPal agreement / instrument", "Issuer refusal", "Processor decline (generic)", "Other"]
     sql:
       CASE
@@ -769,7 +785,8 @@ view: payment_gateway {
         WHEN LOWER(${TABLE}.error_text) LIKE '%fraud%'                THEN 'Fraud / risk'
         WHEN LOWER(${TABLE}.error_text) LIKE '%agreement%'
           OR LOWER(${TABLE}.error_text) LIKE '%instrument%'
-          OR LOWER(${TABLE}.error_text) LIKE '%request was refused%'  THEN 'PayPal agreement / instrument'
+          OR LOWER(${TABLE}.error_text) LIKE '%request was refused%'
+          OR LOWER(${TABLE}.error_text) LIKE '%payer cannot pay%'     THEN 'PayPal agreement / instrument'
         WHEN LOWER(${TABLE}.error_text) LIKE '%policy%'
           OR LOWER(${TABLE}.error_text) LIKE '%restriction%'
           OR LOWER(${TABLE}.error_text) LIKE '%do not honor%'
@@ -1399,27 +1416,27 @@ view: payment_gateway {
     group_label: "Renewal Success"
     label: "Renewing Customers Charged"
     type: count_distinct
-    description: "Distinct customers with at least one renewal charge attempt (Customer Type = renewal)."
+    description: "Distinct customers with a renewal invoice first charged in the period (each invoice counted on its first attempt). Same invoices as Renewal Decline Rate and Recovery Rate."
     sql: ${customer_id} ;;
-    filters: [is_payment_event: "yes", customer_type: "renewal"]
+    filters: [is_first_attempt: "yes", customer_type: "renewal"]
   }
 
   measure: renewal_paid_customers {
     group_label: "Renewal Success"
     label: "Renewing Customers Paid"
     type: count_distinct
-    description: "Distinct customers with at least one successful renewal charge, on the first try or after a retry."
+    description: "Distinct customers whose renewal invoice first charged in the period was paid, on the first try or after a retry."
     sql: ${customer_id} ;;
-    filters: [event_type: "payment_succeeded", customer_type: "renewal"]
+    filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_paid: "yes"]
   }
 
   measure: renewal_declined_customers {
     group_label: "Renewal Success"
     label: "Renewing Customers Declined"
     type: count_distinct
-    description: "Distinct customers with at least one declined renewal charge."
+    description: "Distinct customers whose renewal invoice first charged in the period was declined at least once."
     sql: ${customer_id} ;;
-    filters: [event_type: "payment_failed", customer_type: "renewal"]
+    filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes"]
   }
 
   measure: renewal_customer_success_rate {
@@ -1427,7 +1444,7 @@ view: payment_gateway {
     label: "Renewal Success Rate (Unique Customers)"
     type: number
     value_format_name: percent_2
-    description: "Renewing Customers Paid / Renewing Customers Charged. Understated for the last ~30 days while retries continue. Also called: renewal success rate, customer renewal rate. Ratio: do not sum or average across rows."
+    description: "Renewing Customers Paid / Renewing Customers Charged, for renewal invoices first charged in the period. Understated for the last ~30 days while retries continue. Roughly 1 - Renewal Decline Rate x (1 - Recovery Rate). Also called: renewal success rate, customer renewal rate. Ratio: do not sum or average across rows."
     sql: ${renewal_paid_customers} / NULLIF(${renewal_charge_customers}, 0)::FLOAT ;;
   }
 
@@ -1436,7 +1453,7 @@ view: payment_gateway {
     label: "Renewal First-Try Rate (Unique Customers)"
     type: number
     value_format_name: percent_2
-    description: "Share of renewing customers with no declined renewal charge in the period. Ratio: do not sum or average across rows."
+    description: "Share of renewing customers whose renewal invoice first charged in the period was paid with no decline. Ratio: do not sum or average across rows."
     sql: (${renewal_charge_customers} - ${renewal_declined_customers}) / NULLIF(${renewal_charge_customers}, 0)::FLOAT ;;
   }
 
@@ -1446,9 +1463,9 @@ view: payment_gateway {
 
   measure: dunning_users {
     group_label: "Dunning & Churn"
-    label: "New Dunning Customers"
+    label: "New Dunning Customers (Legacy)"
     type: count_distinct
-    description: "Distinct customers entering dunning (a declined charge with no earlier linked payment on the invoice). Also called: dunning users, past-due customers, customers with payment issues."
+    description: "Distinct customers with a declined charge and no second linked payment on the invoice, the rule from the original dunning query. Legacy rule: misses about 40% of first declines (invoices with a second linked payment at the first decline); use the invoice-based dunning measures instead."
     sql: ${customer_id} ;;
     filters: [event_type: "payment_failed", is_dunning_entry: "yes"]
     drill_fields: [detail*]
@@ -1465,11 +1482,57 @@ view: payment_gateway {
 
   measure: dunning_rate {
     group_label: "Dunning & Churn"
-    label: "Dunning Rate"
+    label: "Dunning Rate (Legacy)"
     type: number
     value_format_name: percent_2
-    description: "New Dunning Customers / (New Dunning Customers + Renewed Customers). Same as the failure-rate line on the existing dashboard. Also called: failure rate, renewal failure rate. Ratio: do not sum or average across rows."
+    description: "New Dunning Customers (Legacy) / (New Dunning Customers (Legacy) + Renewed Customers), as on the original dashboard. Legacy rule: misses about 40% of first declines (invoices with a second linked payment at the first decline); use the invoice-based dunning measures instead. Ratio: do not sum or average across rows."
     sql: ${dunning_users} / NULLIF(${dunning_users} + ${renewed_users}, 0)::FLOAT ;;
+  }
+
+  # ---- Invoice-based dunning (replaces the legacy rule) ----------------------
+
+  measure: dunning_customers {
+    group_label: "Dunning & Churn"
+    label: "Dunning Customers"
+    type: count_distinct
+    description: "Distinct customers with an invoice declined at least once, dated by the invoice's first charge attempt. Counts every first decline, unlike the legacy rule. Same invoices as Revenue at Risk and Recovery Rate. Also called: dunning users, new dunning customers, past-due customers, customers with payment issues."
+    sql: ${customer_id} ;;
+    filters: [is_first_attempt: "yes", invoice_had_failure: "yes"]
+    drill_fields: [detail*]
+  }
+
+  measure: renewal_invoices_attempted {
+    group_label: "Dunning & Churn"
+    label: "Renewal Invoices Attempted"
+    type: count
+    description: "Renewal invoices charged in the period, each counted once on its first attempt."
+    filters: [is_first_attempt: "yes", customer_type: "renewal"]
+  }
+
+  measure: renewal_invoices_declined {
+    group_label: "Dunning & Churn"
+    label: "Renewal Invoices Declined"
+    type: count
+    description: "Renewal invoices declined at least once, dated by their first attempt. Also called: renewals in dunning, failed renewals."
+    filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes"]
+    drill_fields: [detail*]
+  }
+
+  measure: renewal_invoices_paid_first_try {
+    group_label: "Dunning & Churn"
+    label: "Renewal Invoices Paid First Try"
+    type: count
+    description: "Renewal invoices approved on the first charge with no decline."
+    filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "no"]
+  }
+
+  measure: renewal_decline_rate {
+    group_label: "Dunning & Churn"
+    label: "Renewal Decline Rate"
+    type: number
+    value_format_name: percent_2
+    description: "Renewal Invoices Declined / Renewal Invoices Attempted: the share of renewal charges that entered dunning. Replaces Dunning Rate (Legacy). Also called: dunning rate, failure rate, renewal failure rate. Ratio: do not sum or average across rows."
+    sql: ${renewal_invoices_declined} / NULLIF(${renewal_invoices_attempted}, 0)::FLOAT ;;
   }
 
   measure: involuntary_churn_users {
@@ -1547,7 +1610,7 @@ view: payment_gateway {
   measure: dunning_rate_this_period {
     view_label: "_Period over Period"
     group_label: "KPIs"
-    label: "Dunning Rate - This Period"
+    label: "Dunning Rate (Legacy) - This Period"
     description: "Dashboard only; requires the Current Period and Prior Period filters."
     type: number
     value_format_name: percent_2
@@ -1557,7 +1620,7 @@ view: payment_gateway {
   measure: dunning_rate_prior_period {
     view_label: "_Period over Period"
     group_label: "KPIs"
-    label: "Dunning Rate - Prior Period"
+    label: "Dunning Rate (Legacy) - Prior Period"
     description: "Dashboard only; requires the Current Period and Prior Period filters."
     type: number
     value_format_name: percent_2
@@ -1567,7 +1630,7 @@ view: payment_gateway {
   measure: dunning_rate_change {
     view_label: "_Period over Period"
     group_label: "KPIs"
-    label: "Dunning Rate - Change (pts)"
+    label: "Dunning Rate (Legacy) - Change (pts)"
     description: "Dashboard only. This Period minus Prior Period, in percentage points."
     type: number
     value_format: "+0.00%;-0.00%;0.00%"
@@ -1910,12 +1973,12 @@ view: payment_gateway {
   }
 
   # Renewal success, unique customers
-  measure: rn_chg_this   { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_payment_event: "yes", customer_type: "renewal", pop_period: "This Period"] }
-  measure: rn_chg_prior  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_payment_event: "yes", customer_type: "renewal", pop_period: "Prior Period"] }
-  measure: rn_paid_this  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [event_type: "payment_succeeded", customer_type: "renewal", pop_period: "This Period"] }
-  measure: rn_paid_prior { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [event_type: "payment_succeeded", customer_type: "renewal", pop_period: "Prior Period"] }
-  measure: rn_dec_this   { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [event_type: "payment_failed", customer_type: "renewal", pop_period: "This Period"] }
-  measure: rn_dec_prior  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [event_type: "payment_failed", customer_type: "renewal", pop_period: "Prior Period"] }
+  measure: rn_chg_this   { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", pop_period: "This Period"] }
+  measure: rn_chg_prior  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", pop_period: "Prior Period"] }
+  measure: rn_paid_this  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_paid: "yes", pop_period: "This Period"] }
+  measure: rn_paid_prior { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_paid: "yes", pop_period: "Prior Period"] }
+  measure: rn_dec_this   { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes", pop_period: "This Period"] }
+  measure: rn_dec_prior  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes", pop_period: "Prior Period"] }
 
   measure: renewal_customer_success_rate_this_period {
     view_label: "_Period over Period"
@@ -2058,6 +2121,72 @@ view: payment_gateway {
     sql: ${checkout_payment_success_rate_this_period} - ${checkout_payment_success_rate_prior_period} ;;
   }
 
+  # Invoice-based dunning
+  measure: dun_cust_this  { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", invoice_had_failure: "yes", pop_period: "This Period"] }
+  measure: dun_cust_prior { hidden: yes type: count_distinct sql: ${customer_id} ;; filters: [is_first_attempt: "yes", invoice_had_failure: "yes", pop_period: "Prior Period"] }
+  measure: rn_inv_this    { hidden: yes type: count filters: [is_first_attempt: "yes", customer_type: "renewal", pop_period: "This Period"] }
+  measure: rn_inv_prior   { hidden: yes type: count filters: [is_first_attempt: "yes", customer_type: "renewal", pop_period: "Prior Period"] }
+  measure: rn_dec_inv_this  { hidden: yes type: count filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes", pop_period: "This Period"] }
+  measure: rn_dec_inv_prior { hidden: yes type: count filters: [is_first_attempt: "yes", customer_type: "renewal", invoice_had_failure: "yes", pop_period: "Prior Period"] }
+
+  measure: dunning_customers_this_period {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Dunning Customers - This Period"
+    description: "Dashboard only; requires the Current Period and Prior Period filters."
+    type: number
+    sql: ${dun_cust_this} ;;
+  }
+
+  measure: dunning_customers_prior_period {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Dunning Customers - Prior Period"
+    description: "Dashboard only; requires the Current Period and Prior Period filters."
+    type: number
+    sql: ${dun_cust_prior} ;;
+  }
+
+  measure: dunning_customers_change_pct {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Dunning Customers - Change (%)"
+    description: "Dashboard only. Percent change vs Prior Period."
+    type: number
+    value_format: "+0.0%;-0.0%;0.0%"
+    sql: (${dun_cust_this} - ${dun_cust_prior}) / NULLIF(${dun_cust_prior}, 0)::FLOAT ;;
+  }
+
+  measure: renewal_decline_rate_this_period {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Renewal Decline Rate - This Period"
+    description: "Dashboard only; requires the Current Period and Prior Period filters."
+    type: number
+    value_format_name: percent_2
+    sql: ${rn_dec_inv_this} / NULLIF(${rn_inv_this}, 0)::FLOAT ;;
+  }
+
+  measure: renewal_decline_rate_prior_period {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Renewal Decline Rate - Prior Period"
+    description: "Dashboard only; requires the Current Period and Prior Period filters."
+    type: number
+    value_format_name: percent_2
+    sql: ${rn_dec_inv_prior} / NULLIF(${rn_inv_prior}, 0)::FLOAT ;;
+  }
+
+  measure: renewal_decline_rate_change {
+    view_label: "_Period over Period"
+    group_label: "KPIs"
+    label: "Renewal Decline Rate - Change (pts)"
+    description: "Dashboard only. This Period minus Prior Period, in percentage points. Lower is better."
+    type: number
+    value_format: "+0.00%;-0.00%;0.00%"
+    sql: ${renewal_decline_rate_this_period} - ${renewal_decline_rate_prior_period} ;;
+  }
+
   # ===========================================================================
   # FIELD SETS
   # ===========================================================================
@@ -2092,6 +2221,8 @@ view: payment_gateway {
       card_error_visitors_this_period, card_error_visitors_prior_period,
       card_errors_this_period, card_errors_prior_period, card_errors_change_pct,
       orders_completed_this_period, orders_completed_prior_period,
+      dunning_customers_this_period, dunning_customers_prior_period, dunning_customers_change_pct,
+      renewal_decline_rate_this_period, renewal_decline_rate_prior_period, renewal_decline_rate_change,
       checkout_payment_success_rate_this_period, checkout_payment_success_rate_prior_period, checkout_payment_success_rate_change,
       renewal_customer_success_rate_this_period, renewal_customer_success_rate_prior_period, renewal_customer_success_rate_change,
       renewal_customer_first_try_rate_this_period, renewal_customer_first_try_rate_prior_period, renewal_customer_first_try_rate_change
@@ -2128,6 +2259,8 @@ view: payment_gateway {
       avg_attempts_to_recover, median_hours_to_recover,
       revenue_at_risk, revenue_recovered, revenue_not_recovered,
       dunning_users, renewed_users, dunning_rate,
+      dunning_customers, renewal_invoices_attempted, renewal_invoices_declined,
+      renewal_invoices_paid_first_try, renewal_decline_rate,
       involuntary_churn_users, involuntary_churn_trial, involuntary_churn_renew,
       # checkout and renewal success
       checkout_converted, checkout_had_card_error, checkout_card_error_group, checkout_match_method, anonymous_id,

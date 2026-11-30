@@ -30,6 +30,7 @@ view: daily_spend {
         ON groups.campaign_id = c.id
 
 
+
         ),
 
         ad as (
@@ -42,8 +43,17 @@ view: daily_spend {
         , ads.received_at
         , ads.cost
         , ads.date_start
+        ,CASE
+          WHEN name like '%YouTubeViews%' THEN 'youtube'
+          WHEN type like 'DEMAND_GEN%' THEN 'demend gen'
+          WHEN type = 'RESPONSIVE_SEARCH_AD' THEN 'google search'
+          WHEN type = 'APP_AD'THEN 'google app ad'
+        ELSE 'google'
+        END AS type
         from adwords.ad_performance_reports as ads
         INNER JOIN g ON ads.ad_group_id = g.ad_group_id
+        INNER JOIN adwords.ads a
+        ON ads.ad_group_id = a.ad_group_id
 
 
         ),
@@ -222,8 +232,10 @@ view: daily_spend {
 
         google_perf as (
         select apr.date_start,
-        b.name as channel,
+        'Google_' ||b.name AS campaign_name,
+        b.type as channel,
         b.spend as spend,
+
         sum(impressions) as impressions,
         sum(clicks) as clicks,
         sum(installs) as installs,
@@ -242,11 +254,12 @@ view: daily_spend {
         select date_start
         , sum(COALESCE((cost/1000000),0 )) as spend
         ,name
+        ,type
         from ad
-        group by date_start,name
+        group by date_start,name,type
         ) as b
         on apr.date_start=b.date_start
-        group by apr.date_start, b.spend,b.name
+        group by apr.date_start, b.spend,b.name,b.type
         ),
         others_perf as (
         with p0 as (
@@ -300,7 +313,7 @@ view: daily_spend {
         installs,
         conversions,
         channel,
-        null as campaign_name
+        campaign_name
         from google_perf
         union all
         select date_start,
@@ -372,7 +385,11 @@ view: daily_spend {
     }
 
 
-
+  dimension: user_id {
+    type: number
+    tags: ["user_id"]
+    sql: 1 ;;
+  }
 
 
     dimension_group: timestamp {
