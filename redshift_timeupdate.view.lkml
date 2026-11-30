@@ -353,7 +353,7 @@ view: redshift_timeupdate {
 
               union all
 
-              ( -- Source 13: php.get_xbox_views
+              ( -- Source 13: php.get_xbox_views -- 05/12/2021 - 11/28/2021
               select  distinct
                 b.title
                 , b.date as release
@@ -370,6 +370,31 @@ view: redshift_timeupdate {
                 , a.total_minutes_watched * 60 as timecode
                 , 'Xbox' AS source
               from a3 as a
+              inner join a2 as b
+              on cast(a.video_id as integer) = b.id
+              where a.user_id is not null
+              and b.duration > 0
+              ),
+
+              union all
+
+              ( -- Source 13b: xbox.video_content_playing -- >=10/07/2026
+              select  distinct
+                b.title
+                , b.date as release
+                , a.user_id
+                , media_type
+                , cast(a.video_id as integer) as video_id
+                , case when collection in ('Season 1','Season 2','Season 3') then series || ' ' || collection else collection end as collection
+                , series
+                , season
+                , episode
+                , case when series is null and upper(collection) = upper(b.title) then 'movie'  when series is not null then 'series' else 'other' end as type
+                , a.timestamp
+                , b.duration * 60 as duration
+                , max(timecode) as timecode as timecode
+                , 'Xbox_2' AS source
+              from xbox.video_content_playing as a
               inner join a2 as b
               on cast(a.video_id as integer) = b.id
               where a.user_id is not null
