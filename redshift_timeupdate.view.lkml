@@ -368,7 +368,7 @@ view: redshift_timeupdate {
                 , a.timestamp
                 , b.duration * 60 as duration
                 , a.total_minutes_watched * 60 as timecode
-                , 'Xbox' AS source
+                , 'Xbox_old' AS source
               from a3 as a
               inner join a2 as b
               on cast(a.video_id as integer) = b.id
@@ -393,7 +393,7 @@ view: redshift_timeupdate {
                 , a.timestamp
                 , b.duration * 60 as duration
                 , max(timecode) as timecode
-                , 'Xbox_2' AS source
+                , 'Xbox' AS source
               from xbox.video_content_playing as a
               inner join a2 as b
               on cast(a.video_id as integer) = b.id
