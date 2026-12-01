@@ -353,7 +353,7 @@ view: daily_spend {
         from t1
         inner join customers_analytics
         on date(date_start) =report_date
-        group by 1,2,3,4,5
+
 
         ),
         outer_query as (
@@ -367,7 +367,7 @@ view: daily_spend {
         from outer_query0
         inner join customers_analytics_reaq
         on date(date_start) =report_date
-        group by 1,2,3,4,5,6
+
 
         )
 
