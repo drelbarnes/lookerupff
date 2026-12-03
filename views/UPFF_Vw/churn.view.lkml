@@ -26,42 +26,43 @@ non_web_user AS (
 ),
 
 non_web_cancelled AS (
-    SELECT
+    SELECT distinct
         DATE("timestamp") AS report_date,
-        CAST(user_id AS VARCHAR) AS user_id
+        CAST(user_id AS VARCHAR) AS user_id,
+        subscription_frequency as billing_period,
+        platform
     FROM vimeo_ott_webhook.customer_product_expired
     WHERE DATE("timestamp") >= (SELECT MAX(report_date) FROM cfg)
+    and subscription_frequency != 'custom'
 ),
 
 non_web_cancelled2 AS (
     SELECT
-        a.report_date,
-        a.user_id,
-        b.billing_period,
-        b.platform
-    FROM non_web_cancelled a
-    LEFT JOIN non_web_user b
-        ON a.report_date = b.report_date
-       AND a.user_id = b.user_id
+        report_date,
+        user_id,
+        billing_period,
+        platform
+    FROM non_web_cancelled
 
     UNION ALL
 
-    SELECT
+    SELECT distinct
         DATE(timestamp) AS report_date,
         user_id,
         subscription_frequency AS billing_period,
         platform
     FROM vimeo_ott_webhook.customer_product_disabled
-    WHERE platform != 'api'
+    WHERE platform not in ('ios','roku','api','web') and subscription_frequency != 'custom'
 ),
 
 chargebee_cancelled AS (
     SELECT
     subscription_id AS user_id,
     billing_period,
-    event_date_est AS report_date,
+    event_date_plus18 AS report_date,
+    churn_type,
     'web' AS platform
-  FROM ${chargebee_cancellations.SQL_TABLE_NAME}
+  FROM ${churn_web.SQL_TABLE_NAME}
   WHERE
     secs_since_activation > 10000
     AND is_up
@@ -75,7 +76,8 @@ chargebee_cancelled AS (
             WHEN content_subscription_billing_period_unit = 'month' THEN 'monthly'
             ELSE 'yearly'
         END AS billing_period,
-        DATE("timestamp") AS report_date,
+        DATE(DATEADD(HOUR, +18, timestamp))      AS report_date,
+        'paused' as churn_type,
         'web' AS platform
     FROM chargebee_webhook_events.subscription_paused
     WHERE content_subscription_subscription_items LIKE '%UP%'
@@ -90,9 +92,10 @@ result AS (
         COUNT(DISTINCT user_id) AS user_count,
         report_date,
         billing_period,
+        'voluntary' as churn_type,
         platform
     FROM non_web_cancelled2
-    GROUP BY 2,3,4
+    GROUP BY 2,3,4,5
 
     UNION ALL
 
@@ -100,9 +103,10 @@ result AS (
         COUNT(DISTINCT user_id) AS user_count,
         report_date,
         billing_period,
+        churn_type,
         platform
     FROM chargebee_cancelled
-    GROUP BY 2,3,4
+    GROUP BY 2,3,4,5
 ),
 
 -- -----------------------------
@@ -132,6 +136,7 @@ SELECT
     END AS user_count,
     report_date,
     billing_period,
+    churn_type,
     platform
 FROM monthly
 
@@ -140,18 +145,16 @@ UNION ALL
 -- yearly filled from monthly backbone
 SELECT
     CASE
-        WHEN m.platform = 'android' AND m.report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 5
-        WHEN m.platform = 'android_tv' AND m.report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 1
-        WHEN m.platform = 'roku' AND m.report_date BETWEEN '2026-01-21' AND '2026-01-25' THEN 13
-        ELSE COALESCE(y.user_count, 0)
+        WHEN platform = 'android' AND report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 5
+        WHEN platform = 'android_tv' AND report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 1
+        WHEN platform = 'roku' AND report_date BETWEEN '2026-01-21' AND '2026-01-25' THEN 13
+        ELSE COALESCE(user_count, 0)
     END AS user_count,
-    m.report_date,
-    'yearly' AS billing_period,
-    m.platform
-FROM monthly m
-LEFT JOIN yearly y
-    ON m.report_date = y.report_date
-   AND m.platform = y.platform
+    report_date,
+    billing_period,
+    churn_type,
+    platform
+FROM yearly
 
 
 
@@ -170,6 +173,11 @@ LEFT JOIN yearly y
     sql: ${TABLE}.platform ;;
   }
 
+  dimension: churn_type{
+    type: string
+    sql: ${TABLE}.churn_type ;;
+  }
+
 
   dimension: report_date {
     type: date
@@ -181,5 +189,8 @@ LEFT JOIN yearly y
     sql: ${TABLE}.billing_period ;;
   }
 
-
+  measure: churn_count {
+    type: sum
+    sql: ${TABLE}.user_count ;;
+  }
   }

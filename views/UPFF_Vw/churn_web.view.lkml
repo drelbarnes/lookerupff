@@ -10,10 +10,12 @@ view: churn_web {
         CASE WHEN is_dunning THEN 'dunning' ELSE 'voluntary' END AS churn_type,
         cancel_reason_code,
         is_admin_cancel,
+        is_up,
         card_gateway,
         event_ts,
         event_date_utc,
         event_date_plus18,
+        event_date_est,
         secs_since_activation
       FROM ${chargebee_cancellations.SQL_TABLE_NAME}
       WHERE is_up
@@ -99,9 +101,8 @@ view: churn_web {
   }
 
   dimension: report_date {
-    description: "UTC date of the cancellation. Same day convention as churn and rolling_platform."
     type: date
-    sql: ${TABLE}.event_date_utc ;;
+    sql: ${TABLE}.event_date_plus18 ;;
   }
 
 

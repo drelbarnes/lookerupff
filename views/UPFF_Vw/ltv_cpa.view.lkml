@@ -17,8 +17,23 @@ view: ltv_cpa {
       ,
 
       cancelled_user AS (
-      SELECT *
+      SELECT
+        user_count,
+        report_date,
+        billing_period,
+        platform
       FROM ${churn.SQL_TABLE_NAME}
+      where platform != 'web'
+
+      UNION ALL
+      SELECT
+        SUM(user_count) AS user_count,
+        report_date,
+        billing_period,
+        platform
+      FROM ${churn.SQL_TABLE_NAME}
+      WHERE platform = 'web'
+      GROUP BY 2,3,4
       ),
 
       spend AS (
