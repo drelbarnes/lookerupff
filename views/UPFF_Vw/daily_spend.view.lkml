@@ -373,7 +373,7 @@ view: daily_spend {
 
         select * from outer_query   ;;
 
-        sql_trigger_value: SELECT TO_CHAR( DATEADD(minute, -688, GETDATE()), 'YYYY-MM-DD');;
+        sql_trigger_value: SELECT TO_CHAR( DATEADD(minute, -697, GETDATE()), 'YYYY-MM-DD');;
 
       distribution: "date_start"
       sortkeys: ["date_start"]
