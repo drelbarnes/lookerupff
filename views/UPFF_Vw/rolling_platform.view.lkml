@@ -3,12 +3,7 @@ view: rolling_platform {
     sql:
 
 
-,v2_table AS (
-  SELECT *
-  FROM ${UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
-  WHERE report_date >= '2025-06-30'
-),
-sub_count as (
+,sub_count as (
 select * from ${sub_count.SQL_TABLE_NAME}
 ),
 cfg AS (
@@ -39,23 +34,15 @@ backfill_cfg as (
         AND event_date_utc >= (SELECT max(report_date) - 31 FROM cfg)
       ),
 
-      -- 33) Non-Chargebee users with platform/billing info (to enrich VM webhook expirations)
-      vm_user AS (
-      SELECT
-      report_date,
-      user_id,
-      billing_period,
-      platform
-      FROM v2_table
-      WHERE platform != 'Chargebee'
-      ),
 
-      -- 4) Vimeo OTT webhook expirations (source of cancellations)
+      -- 3) Vimeo OTT webhook expirations (source of cancellations)
       vm AS (
       SELECT
       DATE(timestamp)                    AS report_date,
       CAST(user_id AS VARCHAR)           AS user_id,
-      DATE_TRUNC('month', timestamp)     AS month_start
+      DATE_TRUNC('month', timestamp)     AS month_start,
+      subscription_frequency             AS billing_period,
+      platform
       FROM vimeo_ott_webhook.customer_product_expired
       WHERE date(timestamp) >= (SELECT max(report_date) - 31 FROM cfg)
 
@@ -64,35 +51,24 @@ backfill_cfg as (
       SELECT
       DATE(timestamp)                    AS report_date,
       CAST(user_id AS VARCHAR)           AS user_id,
-      DATE_TRUNC('month', timestamp)     AS month_start
+      DATE_TRUNC('month', timestamp)     AS month_start,
+      subscription_frequency             AS billing_period,
+      platform
       FROM vimeo_ott_webhook.customer_product_disabled
       WHERE date(timestamp) >= (SELECT max(report_date) - 31 FROM cfg)
       ),
 
-      -- 5) Map VM expirations to user metadata; avoid NULL platform buckets
-      vm2 AS (
-      SELECT
-      a.report_date,
-      a.user_id,
-      b.billing_period,
-      a.month_start,
-      COALESCE(b.platform, 'unknown') AS platform
-      FROM vm a
-      LEFT JOIN vm_user b
-      ON a.report_date = b.report_date
-      AND a.user_id     = b.user_id
-      ),
 
-      -- 6) Union all cancellations across sources (now with platform)
+      -- 4) Union all cancellations across sources (now with platform)
       user_cancelled_counts AS (
       SELECT report_date, user_id, billing_period, month_start, platform
       FROM user_cancelled_counts2
       UNION ALL
       SELECT report_date, user_id, billing_period, month_start, platform
-      FROM vm2
+      FROM vm
       ),
 
-      -- 7) 30-day rolling unique cancellations by platform
+      -- 5) 30-day rolling unique cancellations by platform
       rolling_churn AS (
       SELECT
       t1.report_date,
