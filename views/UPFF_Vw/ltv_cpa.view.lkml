@@ -229,7 +229,7 @@ view: ltv_cpa {
           sql_trigger_value:
     sql_trigger_value:
     SELECT TO_CHAR(
-    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -674, GETDATE()), 'YYYY-MM-DD') ;;
+    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -680, GETDATE()), 'YYYY-MM-DD') ;;
     #sql_trigger_value:  SELECT TO_CHAR(DATE_TRUNC('day', CURRENT_TIMESTAMP) + INTERVAL '9 hours 45 minutes', 'YYYY-MM-DD');;
     distribution: "report_date"
     sortkeys: ["report_date"]
