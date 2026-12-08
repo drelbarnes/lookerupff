@@ -29,6 +29,9 @@ explore: cpft {
 
   }
 
+explore: reacquisition {
+  label: "Gaither reacq"
+}
 
 explore: subscriber_data {
   label: "Gaither Subscriber Data"

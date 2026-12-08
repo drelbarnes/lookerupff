@@ -6,156 +6,139 @@ view: churn {
     FROM ${configg.SQL_TABLE_NAME}
 ),
 
-v2_table AS (
-    SELECT *
-    FROM ${UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
-    WHERE report_date >= (SELECT MAX(report_date) FROM cfg)
-),
-
--- -----------------------------
--- Base datasets (unchanged)
--- -----------------------------
-non_web_user AS (
+ vimeo_cancel_events AS (
     SELECT
-        report_date,
         user_id,
-        billing_period,
-        platform
-    FROM v2_table
-    WHERE platform != 'Chargebee'
-),
-
-non_web_cancelled AS (
-    SELECT distinct
-        DATE("timestamp") AS report_date,
-        CAST(user_id AS VARCHAR) AS user_id,
-        subscription_frequency as billing_period,
+        timestamp AS event_timestamp,
+        subscription_frequency AS billing_period,
         platform
     FROM vimeo_ott_webhook.customer_product_expired
-    WHERE DATE("timestamp") >= (SELECT MAX(report_date) FROM cfg)
-    and subscription_frequency != 'custom'
-),
-
-non_web_cancelled2 AS (
-    SELECT
-        report_date,
-        user_id,
-        billing_period,
-        platform
-    FROM non_web_cancelled
+    where platform not in ('web','api')
 
     UNION ALL
 
-    SELECT distinct
-        DATE(timestamp) AS report_date,
+    SELECT
         user_id,
+        timestamp AS event_timestamp,
         subscription_frequency AS billing_period,
         platform
     FROM vimeo_ott_webhook.customer_product_disabled
-    WHERE platform not in ('ios','roku','api','web') and subscription_frequency != 'custom'
+    where platform not in ('web','api')
+    and last_payment_date is not null
+),
+
+non_web_cancelled AS (
+    SELECT
+        d.event_timestamp::DATE AS report_date,
+        d.user_id::VARCHAR AS user_id,
+        d.billing_period,
+        d.platform,
+        'voluntary' as churn_type
+    FROM vimeo_cancel_events AS d
+    LEFT JOIN vimeo_ott_webhook.customer_product_created AS c
+        ON c.user_id = d.user_id
+       AND c.timestamp >= DATEADD(hour, -1, d.event_timestamp)
+       AND c.timestamp < d.event_timestamp
+    WHERE c.user_id IS NULL
 ),
 
 chargebee_cancelled AS (
     SELECT
-    subscription_id AS user_id,
-    billing_period,
-    event_date_plus18 AS report_date,
-    churn_type,
-    'web' AS platform
-  FROM ${churn_web.SQL_TABLE_NAME}
-  WHERE
-    secs_since_activation > 10000
-    AND is_up
-    AND event_date_utc >= (SELECT MAX(report_date) FROM cfg)
+        event_date_plus18::DATE AS report_date,
+        subscription_id::VARCHAR AS user_id,
+        billing_period,
+        'web' AS platform,
+        churn_type
+    FROM ${churn_web.SQL_TABLE_NAME}
+    WHERE secs_since_activation > 10000
+      AND is_up
+      AND event_date_utc >= (SELECT MAX(report_date) FROM cfg)
 
     UNION ALL
 
     SELECT
+        DATE(DATEADD(hour, 18, timestamp)) AS report_date,
         content_subscription_id::VARCHAR AS user_id,
         CASE
             WHEN content_subscription_billing_period_unit = 'month' THEN 'monthly'
             ELSE 'yearly'
         END AS billing_period,
-        DATE(DATEADD(HOUR, +18, timestamp))      AS report_date,
-        'paused' as churn_type,
-        'web' AS platform
+        'web' AS platform,
+        'paused' as churn_type
     FROM chargebee_webhook_events.subscription_paused
     WHERE content_subscription_subscription_items LIKE '%UP%'
-        AND DATE(timestamp) >= (SELECT MAX(report_date) FROM cfg)
+      AND DATE(timestamp) >= (SELECT MAX(report_date) FROM cfg)
 ),
 
--- -----------------------------
--- Aggregate churn
--- -----------------------------
-result AS (
-    SELECT
-        COUNT(DISTINCT user_id) AS user_count,
-        report_date,
-        billing_period,
-        'voluntary' as churn_type,
-        platform
-    FROM non_web_cancelled2
-    GROUP BY 2,3,4,5
+all_cancelled AS (
+    SELECT report_date, user_id, billing_period, platform,churn_type
+    FROM non_web_cancelled
 
     UNION ALL
 
+    SELECT report_date, user_id, billing_period, platform,churn_type
+    FROM chargebee_cancelled
+),
+
+result AS (
     SELECT
-        COUNT(DISTINCT user_id) AS user_count,
         report_date,
         billing_period,
+        platform,
         churn_type,
-        platform
-    FROM chargebee_cancelled
-    GROUP BY 2,3,4,5
+        COUNT(DISTINCT user_id) AS user_count
+    FROM all_cancelled
+    WHERE billing_period IN ('monthly', 'yearly')
+    GROUP BY 1,2,3,4
 ),
 
--- -----------------------------
--- Split monthly / yearly
--- -----------------------------
-monthly AS (
-    SELECT *
+-- Create a yearly row wherever either billing period has activity.
+yearly_backbone AS (
+    SELECT DISTINCT
+        report_date,
+        platform,
+        churn_type
     FROM result
-    WHERE billing_period = 'monthly'
-),
-
-yearly AS (
-    SELECT *
-    FROM result
-    WHERE billing_period = 'yearly'
 )
 
--- -----------------------------
--- Final output
--- -----------------------------
--- monthly stays as-is
 SELECT
     CASE
-        WHEN billing_period = 'monthly' AND report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 64
-        WHEN billing_period = 'monthly' AND report_date BETWEEN '2026-01-21' AND '2026-01-25' THEN 200
+        WHEN report_date BETWEEN DATE '2026-01-10' AND DATE '2026-01-12' THEN 64
+        WHEN report_date BETWEEN DATE '2026-01-21' AND DATE '2026-01-25' THEN 200
         ELSE user_count
     END AS user_count,
     report_date,
     billing_period,
-    churn_type,
-    platform
-FROM monthly
+    platform,
+    churn_type
+FROM result
+WHERE billing_period = 'monthly'
 
 UNION ALL
 
--- yearly filled from monthly backbone
 SELECT
     CASE
-        WHEN platform = 'android' AND report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 5
-        WHEN platform = 'android_tv' AND report_date BETWEEN '2026-01-10' AND '2026-01-12' THEN 1
-        WHEN platform = 'roku' AND report_date BETWEEN '2026-01-21' AND '2026-01-25' THEN 13
-        ELSE COALESCE(user_count, 0)
+        WHEN b.platform = 'android'
+         AND b.report_date BETWEEN DATE '2026-01-10' AND DATE '2026-01-12' THEN 5
+        WHEN b.platform = 'android_tv'
+         AND b.report_date BETWEEN DATE '2026-01-10' AND DATE '2026-01-12' THEN 1
+        WHEN b.platform = 'roku'
+         AND b.report_date BETWEEN DATE '2026-01-21' AND DATE '2026-01-25' THEN 13
+        ELSE COALESCE(y.user_count, 0)
     END AS user_count,
-    report_date,
-    billing_period,
-    churn_type,
-    platform
-FROM yearly
-
+    b.report_date,
+    'yearly' AS billing_period,
+    b.platform,
+    b.churn_type
+FROM yearly_backbone AS b
+LEFT JOIN result AS y
+    ON y.report_date = b.report_date
+   AND y.platform = b.platform
+   AND y.billing_period = 'yearly'
+   AND (
+       y.churn_type = b.churn_type
+       OR (y.churn_type IS NULL AND b.churn_type IS NULL)
+   )
 
 
 

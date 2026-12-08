@@ -139,7 +139,7 @@ backfill_cfg as (
       FROM result
       ORDER BY report_date, platform;;
 
-    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -655, GETDATE()), 'YYYY-MM-DD');;
+    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -768, GETDATE()), 'YYYY-MM-DD');;
     #sql_trigger_value:  SELECT TO_CHAR(DATE_TRUNC('day', CURRENT_TIMESTAMP) + INTERVAL '9 hours 45 minutes', 'YYYY-MM-DD');;
     distribution: "report_date"
     sortkeys: ["report_date"]

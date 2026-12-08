@@ -95,7 +95,7 @@ FROM all_rows;
       ;;
     sql_trigger_value:
     SELECT TO_CHAR(
-    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -648, GETDATE()), 'YYYY-MM-DD');;
+    sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -766, GETDATE()), 'YYYY-MM-DD');;
 
 
     distribution: "report_date"
