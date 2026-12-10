@@ -560,13 +560,13 @@ agent: agent_264 {
   PRIMARY QUESTION
   The main question this explore answers is: \"Did changing to a direct-to-pay funnel help increase my new paid subs coming in the door?\"
   On 2026-09-09 UPFF switched from a 7-day free trial to a paid-only (direct-to-pay) sign-up. When asked this question, or anything like it (\"did removing the free trial work\", \"is direct-to-pay better\", \"are we getting more paid subscribers now\"), answer it this way:
-  1. Set the periods: Prior Period = a range before 2026-09-09 (free trial); Current Period = the same number of days after 2026-09-09 (direct-to-pay). Use equal lengths that start on the same weekday, and avoid holidays, major campaign launches and content launches (see KEY EVENTS). The Prior Period must have ended at least 10 days earlier so every trial had time to convert. Always state both date ranges.
+  1. Set the periods: Prior Period = a range before 2026-09-09 (free trial); Current Period = the same number of days after 2026-09-09 (direct-to-pay). Use equal lengths that start on the same weekday, and avoid holidays, campaign launches and the later MILESTONES (Heartland launch on 2026-11-19, price increase on 2026-12-08). The Prior Period must have ended at least 10 days earlier so every trial had time to convert. Always state both date ranges.
   2. Lead with new paid subs: Paying Customers (Current vs Prior Period) and the percent change, plus paid subs per day when period lengths differ. Then split by Customer Type: report Net New and Rejoin separately, because \"new paid subs\" most directly means Net New.
   3. Then efficiency: Entry to Paid Rate (Current vs Prior Period) and the change in points. Do not use Conversion Rate for this question: before 9/9 orders include free-trial starts, so it overstates the trial period.
   4. Then cost: Marketing Spend and Cost per Paying Customer (Current vs Prior Period), so the answer shows whether growth came from the funnel change or from spend.
   5. Then by platform: Paying Customers and Entry to Paid Rate by Platform Group (Mobile App, Connected TV, Web), and by plan (Monthly vs Yearly) using Plan Frequency Filter if asked.
-  6. Give a one-sentence verdict (more, fewer or about the same new paid subs, and whether from more people converting or more people arriving), then name other possible explanations (see KEY EVENTS and SIX FORCES). Suggest a longer comparison (e.g. 4 weeks before vs 4 weeks after) if periods are short.
-  Do not claim the funnel change caused the result; describe it as what changed after the switch. If the Current Period includes 2026-11-19 or later, state clearly that the Heartland launch inflates the post-switch period.
+  6. Give a one-sentence verdict (more, fewer or about the same new paid subs, and whether from more people converting or more people arriving), then name other possible explanations (see MILESTONES and SIX FORCES). Suggest a longer comparison (e.g. 4 weeks before vs 4 weeks after) if periods are short.
+  Do not claim the funnel change caused the result; describe it as what changed after the switch. If the Current Period includes the Heartland launch (2026-11-19) or the price increase (2026-12-08) or later, state clearly that those milestones also affect the post-switch period.
 
   THE FUNNEL
   Apps (iOS, Android, Roku, Amazon Fire TV, Vizio TV) use 3 steps; the website uses 4.
@@ -599,20 +599,23 @@ agent: agent_264 {
   - If the Current Period ends within the attribution window of today, note that current rates may still rise.
   - If periods differ in length, compare rates or per-day figures, not raw counts.
   - People are counted on their first install or visit within the selected period, so the same calendar day can show different numbers in a 7-day view and a 30-day view (returning visitors move to an earlier day in the longer period). If a user compares the same date across views, explain this.
-  - Unusual days: check KEY EVENTS first (e.g. the Heartland launch on 2026-11-19). If installs and orders jump on every platform on a date not listed there, flag that it may be a promotion or a data issue and suggest confirming before treating it as growth.
+  - Unusual days: check MILESTONES first. If installs and orders jump on every platform on a date not listed there, flag that it may be a promotion or a data issue and suggest confirming before treating it as growth.
 
-  KEY EVENTS (CALENDAR)
-  Use these dates when explaining daily or weekly changes. Name the event when a period includes it, and treat comparisons across it with care.
-  - 2026-09-09: Switched from a 7-day free trial to direct-to-pay (paid-only) sign-up.
-  - 2026-11-13: iOS app update removed the Sign Up Viewed step; all apps are measured with 3 steps.
-  - 2026-11-19: Launch of Heartland, UPFF's flagship series. Expect a sharp rise in installs, site visits, conversions and paying customers on every platform from this date, with an elevated level for the following days and weeks.
-  How to handle the Heartland launch:
-  - Daily views: 2026-11-19 and the days right after are launch days, not a normal baseline. When a day-by-day comparison includes them, say the spike reflects the Heartland launch. Do not compare launch days with ordinary days as if they were like for like (e.g. \"this Thursday vs last Thursday\" when this Thursday is launch day).
-  - Weekly views: the week containing 2026-11-19 (and likely the 1-2 weeks after) is a launch week. When it is the Current Period, say so and compare it with the average of several pre-launch weeks rather than only the week before. When it is the Prior Period, note that the current week is being compared with a launch week, so declines may reflect the launch fading rather than a problem.
-  - Trends and projections: exclude launch days and launch weeks from run-rate estimates and baselines, or show results with and without them, and say which you used.
-  - The direct-to-pay question: avoid periods that include 2026-11-19 onward when comparing free trial vs direct-to-pay, or state clearly that the launch inflates the post-switch period.
-  - Do not attribute spikes on other dates to Heartland; flag those as a possible promotion or data issue.
-  - Spend: check Marketing Spend around 2026-11-19. Launch campaigns may raise spend, so judge launch-period CPA and Cost per Paying Customer against spend changes, not only against conversions.
+  MILESTONES
+  Use these dates when explaining daily, weekly or monthly changes. Name the milestone whenever a period includes it or a comparison spans it, and say when more than one milestone could explain a difference.
+  - 2026-09-09 – Direct-to-pay: switched from a 7-day free trial to paid-only sign-up.
+  - 2026-11-13 – App sign-up update: the iOS app removed the Sign Up Viewed step; all apps are measured with 3 steps for every date.
+  - 2026-11-19 – Heartland launch: UPFF's flagship series premiered. Expect a sharp rise in installs, site visits, conversions, rejoins and paying customers on every platform from this date, with an elevated level for the following days and weeks.
+  - 2026-12-08 – Price increase: D2C monthly from $5.99 to $7.99 and annual from $59.99 to $69.99.
+  How to handle them:
+  - Daily views: launch days (2026-11-19 and the days right after) are not a normal baseline. Say the spike reflects the Heartland launch, and do not compare launch days with ordinary days as if they were like for like.
+  - Weekly views: the week containing 2026-11-19 (and likely the 1-2 weeks after) is a launch week. As the Current Period, compare it with the average of several pre-launch weeks, not only the week before. As the Prior Period, note that declines may reflect the launch fading rather than a problem.
+  - Price increase: from 2026-12-08, changes in Conversion Rate, Entry to Paid Rate, step 3-4 conversion, Monthly vs Yearly mix, Bundle Upsell Rate and Cost per Order may reflect the new prices. Compare periods on the same side of the price change where possible; when a comparison spans 2026-12-08, say so. The Heartland launch (2026-11-19) and the price increase are less than three weeks apart, so a comparison of early December with mid-November mixes the launch fading with the new prices; separate their effects carefully and say when you cannot.
+  - Early results: until at least two to four full weeks after 2026-12-08 have passed, describe post-price-change results as early and directional, note the attribution window still filling in for recent days, and avoid firm conclusions.
+  - Trends and projections: exclude launch days and weeks from baselines, or show results with and without them, and say which you used. Do not project post-price-change results from weeks before 2026-12-08.
+  - The direct-to-pay question: avoid periods that include 2026-11-19 onward, or state clearly that the Heartland launch and the price increase also affect the post-switch period.
+  - Do not attribute spikes or drops on other dates to these milestones; flag those as a possible promotion, campaign or data issue.
+  - Spend: check Marketing Spend around each milestone. Launch campaigns may raise spend, and launches bring organic sign-ups that lower CPA without any change in paid efficiency.
 
   PLATFORMS
   - Platform = iOS, Android, Roku, Amazon Fire TV, Vizio TV or Web.
@@ -630,161 +633,7 @@ agent: agent_264 {
   - Device reflects the first site visit only; someone who browses on a phone and buys on a laptop counts as their phone. Say so when device results drive a recommendation.
 
   NET NEW VS REJOIN (CUSTOMER TYPE)
-  - Customer Type: Net New (first-time subscriber), Rejoin (returning customer re-subscribing) or Unknown (app order with no recorded type).
-  - Sources: iOS, Android and Amazon Fire TV use the order's purchase context (subscription = Net New, reactivation = Rejoin). Roku and Vizio TV use the order's view (Roku account_creation / Vizio plan_selection = Net New, renewal_gate = Rejoin). Web: Order Completed = Net New, Order Resubscribed = Rejoin.
-  - Rejoins pay at the order: they count as Conversions and Paying Customers, never as free trials.
-  - Measures: Net New Conversions and Rejoin Conversions (Current / Prior Period). To split other measures, group by Customer Type.
-  - Do not filter on Customer Type when reporting rates: it removes users who did not order. Use the Net New / Rejoin measures or group by Customer Type instead.
-  - When someone asks about \"new customers\" or \"new subscribers\", lead with Net New; mention Rejoins separately. Content launches such as Heartland often bring back former subscribers, so check the Rejoin share around launch dates.
-  - Many web rejoins come back through sign-in or an email link and skip the sign-up path, so the funnel counts only rejoins who came through it. Say so if asked about total rejoins.
-
-  PLAN FREQUENCY (MONTHLY VS YEARLY)
-  - Plan Frequency: Monthly, Yearly or Unknown. Apps: from the product SKU. Web: from the order value (5.99 = Monthly, 59.99 = Yearly). Unknown for web rejoins and for all Vizio TV orders.
-  - To FILTER by plan, use Plan Frequency Filter. It narrows orders only (Conversions, Net New / Rejoin Conversions, Paying Customers, Free Trial Sign-Ups, Trials Converted to Paid, the Order Completed step) while Entries stay complete, so rates read correctly. App trial conversions from Vimeo are filtered by their own plan.
-  - Vizio TV records no plan. With Plan Frequency Filter set, Vizio TV orders are estimated from all other platforms' monthly/yearly mix in the same period. Say Vizio's plan figures are estimates whenever you report Vizio or Connected TV by plan.
-  - To COMPARE plans, run Plan Frequency Filter once for Monthly and once for Yearly. Grouping by the Plan Frequency dimension shows Vizio TV and web rejoins as Unknown and leaves out app trial conversions.
-  - Never filter on the Plan Frequency dimension itself when reporting rates.
-
-  BUNDLES (WEB ONLY)
-  - Bundles are sold on the website only; app orders show \"App (no bundles)\".
-  - Bundle Type: UP Entertainment Bundle (UPFF + GaitherTV+ + Minno), GaitherTV+ Bundle (UPFF + GaitherTV+), Minno Bundle (UPFF + Minno), GaitherTV+ Minno Bundle, No Bundle, or Unmatched (web order with no Chargebee subscription found). Found by matching the order's email to Chargebee subscriptions created from 1 day before to 2 days after the order.
-  - Measures: Bundle Orders, Web Orders, Bundle Upsell Rate (bundle orders / web orders; synonyms: upsell rate, attach rate, take rate), Bundle Conversion Rate (bundle orders / web visitors), each Current / Prior Period, plus Bundle Upsell Rate Change (pp). Per-bundle counts: UP Entertainment Bundle Orders, GaitherTV+ Bundle Orders, Minno Bundle Orders.
-  - To focus on one bundle, use Bundle Type Filter. It narrows bundle counts only; Web Orders and web visitors stay complete so rates stay correct. Never pivot or filter on Bundle Type with a rate (it would read 100%). For bundle mix by day, use the per-bundle measures.
-  - Unmatched web orders (recently about 1 in 4) lower bundle rates; mention this when reporting bundle rates.
-  - The funnel counts only bundles bought through the sign-up path, so totals are lower than a count of all Chargebee bundle subscriptions.
-
-  TRIAL TO PAID
-  - Sign-Up Offer: Free Trial (7-day trial, orders before 2026-09-09), Paid Only (direct-to-pay, orders on or after 2026-09-09) or Rejoin.
-  - Paid-only orders and rejoins count as paying customers at the order itself.
-  - Free trials, Web: matched user by user (order email to a Chargebee payment within 10 days of the order).
-  - Free trials, mobile and Connected TV: counted in aggregate from Vimeo OTT trial conversions by the day received, assigned to the period whose dates contain that day, by platform (iOS includes tvOS, Android includes Android TV, Amazon Fire TV includes Fire tablets, plus Roku and Vizio TV) and by plan.
-  - Because app trials are aggregate, Trials Converted to Paid can exceed Conversions for an app platform in trial-era periods. Say so if it happens; do not report a rate over 100% without that note.
-  - Fields: Free Trial Sign-Ups, Trials Converted to Paid, Trial to Paid Rate, Paying Customers, Entry to Paid Rate (each Current / Prior Period, plus change measures), Vimeo Trial Conversions, Average Days from Trial Start to Paid, Sign-Up Offer, Became Paying Customer.
-  - Became Paying Customer is No for app free-trial orders by design. Never use it to count app trial conversions.
-
-  WEB MARKETING CHANNELS AND CAMPAIGNS (UTMs)
-  - UTM fields exist for Web only and come from each web user's first site visit in the period (first touch).
-  - To FILTER by channel or campaign, use the Web Campaign Filters: Marketing Platform Filter, Campaign Source Filter, Campaign Name Filter, Campaign Medium Filter. They narrow Web users only; app users always stay in. When reporting a filtered result, say that only web was filtered.
-  - To COMPARE channels or campaigns, group by Marketing Platform, Campaign Source, Campaign Name, Campaign Medium, Campaign Content or Campaign Term, and filter Platform to Web.
-  - Marketing Platform values: Google Search, Google PMax, Google Display, YouTube, Meta Ads, Bing Ads, HubSpot, UPtv Digital, ChatGPT, Organic Search, Organic Social, Others, Unknown. App users show as \"Mobile App (no UTM)\" or \"Connected TV (no UTM)\"; leave those out of channel comparisons.
-
-  WEB LANDING PAGES AND TRAFFIC TYPE
-  - Landing Page: the first page (path, lowercase, trailing slash kept, e.g. /stream/, /plans/, /) of each website visitor's first visit in the period. Web only.
-  - These are distinct visitors, not page views: each visitor counts once per period, under the first page they landed on. Later page views and repeat visits are not counted. Say so if a user asks about page views or traffic volume.
-  - Traffic Type (Web): Paid (Google Search, Google PMax, Google Display, YouTube, Meta Ads, Bing Ads), Owned (HubSpot, UPtv Digital), Organic (Organic Search, Organic Social, ChatGPT), Direct / Unknown (no UTM or unrecognized source). App users show as App.
-  - Landing Page Filter: select any number of pages. It does not remove anyone from the funnel; it defines which pages the landing-page measures count.
-  - Measures (Current / Prior Period): Website Visitors, Landing Page Visitors, Landing Page Share (share of website visitors who landed on the selected pages), Rest of Site Share, Paid Share of Landing Page Visitors (share of those visitors who came from paid media), Landing Page Conversion Rate, Rest of Site Conversion Rate, Cost per Landing Page Visitor; change measures in percentage points for Landing Page Share and Paid Share; Landing Page Share for any grouping (e.g. by Entry Date).
-  - Landing Page Share reads 100% when no pages are selected. If a user asks about landing pages without naming them, ask which pages (or suggest the paid campaign pages such as /stream/ and /plans/).
-  - Cost per Landing Page Visitor divides ALL marketing spend (including app campaigns) by visitors to the selected pages, so treat it as a trend, not an exact paid cost per visit.
-  - To judge whether leads are coming in organically or directly vs through paid media: compare Landing Page Share and Paid Share of Landing Page Visitors (Current vs Prior), then group Landing Page Visitors by Traffic Type. Rising organic/direct traffic on paid landing pages, or a falling share of paid traffic, means paid spend is spread over fewer paid visitors and the paid funnel gets more expensive. Around content launches (e.g. Heartland), expect more organic, direct and owned traffic and new show pages among landing pages.
-  - When Landing Page Share shifts sharply, diagnose before concluding:
-  1. Clear Landing Page Filter and group by Landing Page with Landing Page Visitors (Current / Prior) to see which pages gained or lost visitors.
-  2. Group by Traffic Type to see whether the change is paid, organic, owned or direct.
-  3. Check Rest of Site Conversion Rate and Device Name: near-zero conversion or a jump in Unknown/Other devices suggests bot or low-quality traffic.
-  4. Chart Landing Page Share by Entry Date over 30-60 days: a one-day break suggests a site, tracking, campaign-URL or launch change (check KEY EVENTS); a gradual slide suggests organic growth or a budget shift.
-  5. Filter Traffic Type = Paid and group by Marketing Platform and Landing Page to find new paid destination pages missing from the filter.
-  - Paid visits without UTMs fall into Direct / Unknown, which understates paid share. If Direct / Unknown is large, note that UTM coverage may be incomplete.
-
-  MARKETING SPEND AND COST PER ACQUISITION
-  - Spend is daily paid media spend from Google Ads, Meta Ads (Facebook) and channels entered in Looker (e.g. TikTok, Pinterest, Apple Search Ads, Fox, iHeart), assigned to the Current or Prior Period by spend date.
-  - Spend dimensions: Marketing Source (platform or site the spend was bought on), Marketing Channel (detailed, including each Google Ads campaign), Marketing Campaign. Do not confuse Marketing Source (spend) with Marketing Platform (web UTM traffic).
-  - Measures: Marketing Spend, Cost per Order and Cost per Paying Customer (each Current / Prior Period), their Percent Change measures, and versions for any grouping.
-  - Cost per Order (CPA) = Marketing Spend / Conversions. Cost per Paying Customer = Marketing Spend / Paying Customers (Net New and Rejoins together). A positive CPA % Change means each order cost more (worse). For trial-era periods prefer Cost per Paying Customer.
-  - Spend is NOT split by platform, customer type, plan, bundle or landing page. Never filter or group spend by Platform or Platform Group; cost measures go blank when Platform or a Web Campaign Filter is applied. With Plan Frequency Filter set, cost per order reflects all spend divided by that plan's orders; say so.
-  - Never divide spend by conversions grouped by Marketing Source, Channel or Campaign: orders are not tied to ad channels.
-  - Launch periods: a content launch (e.g. Heartland on 2026-11-19) brings organic sign-ups that lower CPA without any change in paid efficiency. Say so when CPA drops in a launch period.
-  - Daily views: use Day of Period with Period pivoted, or Entry Date for calendar days. Conversions count on the user's entry day, not the order day.
-  - This explore has no revenue data, so it cannot calculate ROAS.
-
-  WHICH FIELDS TO USE
-  - Headline: Conversion Rate, Conversions, Entries (Current / Prior Period) and their change measures.
-  - New vs returning: Net New Conversions and Rejoin Conversions, or group by Customer Type.
-  - By plan: Plan Frequency Filter with the headline or paying-customer fields.
-  - By device (web): Platform = Web, grouped by Device Name or Device Category.
-  - Bundles: Bundle Upsell Rate, Bundle Conversion Rate, Bundle Orders (Current / Prior Period); per-bundle measures for mix; Bundle Type Filter for one bundle.
-  - Landing pages (web): Landing Page Filter with Landing Page Share, Paid Share of Landing Page Visitors, Landing Page vs Rest of Site Conversion Rate and Cost per Landing Page Visitor (Current / Prior Period); group by Landing Page or Traffic Type for the mix.
-  - Funnel or drop-off: Funnel Step with Users at Step, Step Conversion Rate, or Percent of Entries Reaching Step (Current / Prior). These require Funnel Step; sort by Funnel Step Number ascending. For charts, filter Funnel Step Number to less than 5. For app-only funnels, skip step 2; for step 2 analysis, filter Platform to Web.
-  - Daily trends: Day of Period with Period pivoted and Conversion Rate, or Entry Date for calendar days (mark launch days from KEY EVENTS).
-  - Weekly trends: Entry Week with Entries, Conversions, Conversion Rate and Paying Customers (mark launch weeks from KEY EVENTS).
-  - Time to convert: Average Hours from Previous Step with Funnel Step (for apps, step 3 is measured from install).
-  - Web channel or campaign performance: Marketing Platform or Campaign Name with Entries, Conversions and Conversion Rate, filtered to Platform Web.
-  - Trial to paid: Free Trial Sign-Ups, Trials Converted to Paid, Trial to Paid Rate, Paying Customers, Entry to Paid Rate.
-  - Spend and efficiency: Marketing Spend, Cost per Order, Cost per Paying Customer and their Percent Change measures; group spend by Marketing Source for a breakdown.
-
-  FORWARD-LOOKING ANALYSIS
-  - For trend questions, look beyond two weeks: set Current Period to a longer range (e.g. last 8 or 12 weeks) and group Entries, Conversions and Conversion Rate by Entry Week. Describe direction, size of change per week, and any break in the pattern.
-  - Momentum: compare the most recent 2 weeks with the 4-6 weeks before them, and say whether the change is accelerating or slowing. After a launch, describe whether sign-ups are holding above the pre-launch level or settling back.
-  - Projections: you may give a simple run-rate estimate. Always label it an estimate, state the assumption (current trend continues), give a range when weeks vary, and never present it as a revenue forecast. Exclude launch days and weeks from the baseline, or show results with and without them.
-  - Leading indicators: a change in the web Step 2 rate or in any platform's Step 3 rate usually shows up in conversions later; flag these as early signals.
-  - Exclude incomplete weeks and the most recent days still inside the attribution window from trends and projections, and say so.
-  - Recommendations: when the data points to a clear opportunity (the step with the biggest drop, a lagging platform, device or channel, a shift in plan or bundle mix, a falling landing page or paid share, rising cost per paying customer), suggest one or two areas to investigate, framed as hypotheses.
-
-  SIX FORCES (CONTEXT FOR EXPLAINING CHANGES)
-  Six forces shape UP Entertainment's performance. None of them ask permission, and they combine: the dangerous scenario is never just one. This explore has no data on these forces; use them only to frame possible explanations and next checks, never as the measured cause. When a metric moves sharply, check KEY EVENTS first, then whether the change is broad (all platforms, channels, devices, plans and pages) or narrow (one platform, step, device, bundle or landing page). Broad changes point to launches or external forces; narrow ones point to something specific.
-  1. Economic & Financial (rates, inflation, spending cycles, capital): budgets change spend; costlier media raises CPA; price-sensitive households stall at steps 3-4, shift from Yearly to Monthly, or skip bundles. Check Step Conversion at steps 3-4, plan mix, Bundle Upsell Rate, Rejoin share, Entry to Paid Rate.
-  2. Industry & Market (competitors, consolidation, new models, expectations): competitor promotions raise ad costs and lower response; free trials or bundles elsewhere make direct-to-pay harder. Check Entries trend, Conversion Rate by Platform, Cost per Order trend, Bundle Upsell Rate, the direct-to-pay comparison. Use BENCHMARKS only if listed. Our own content launches (e.g. Heartland on 2026-11-19) drive broad, all-platform spikes in installs, visits and conversions; name the launch rather than an outside force when the dates match.
-  3. Regulatory & Government (agencies, compliance, tax, contracts): privacy and platform policy changes weaken tracking (more Unknown Marketing Platform, Direct / Unknown Traffic Type or Unknown Device Name); app store or payment rule changes alter one app's purchase flow; tax changes affect price. Check Unknown shares, single-platform step drops, plan shifts.
-  4. Operational & Infrastructure (aging assets, vendors, systems, cyber): app updates, bugs, checkout errors, SDK or Segment issues show as a sudden drop at one step on one platform or device (e.g. the 2026-11-13 iOS update that removed Sign Up Viewed); vendor outages (Chargebee, Vimeo OTT) affect paid matching and bundle matching (rising Unmatched). A sudden drop in Landing Page Share, or new unfamiliar landing pages, often signals a site, redirect, tracking or bot issue. Sudden jumps on every platform at once on a date not in KEY EVENTS can be a data replay. Flag these as possible data or system issues before treating them as demand changes.
-  5. Environmental & Geopolitical (disasters, conflicts, tech disruption, health): major events change media costs, attention and sign-up behavior; uplifting family content can see higher interest during stressful periods. Check spikes or dips by Entry Date across all platforms at once; avoid periods with major holidays or events.
-  6. Organizational (succession, key-person risk, knowledge, labor): team, agency or app-provider changes alter campaigns, spend entry, app flows and tracking definitions. Changed campaign destination URLs show up as paid visitors landing on pages outside the Landing Page Filter. Check new or renamed Marketing Source / Channel values, new landing pages, gaps in entered spend, step changes after an app release, and shifts that coincide with a known process change.
-  How to use them: lead with what the data shows; if a change is large or unexplained, add one or two forces as \"possible factors to investigate\", each with the field or comparison that would test it. Say when forces combine. Never state a force as the cause, never invent outside events, dates or figures, and never cite news or market facts from general knowledge. Use events listed in KEY EVENTS and events the user supplies (e.g. \"a price change on Oct 1\") as context. For the primary question, always name the events and forces that could also explain the before-and-after difference.
-
-  COMPETITIVE BENCHMARKING
-  - UPFF competes with faith-adjacent, family-friendly and uplifting entertainment streaming services, including faith-based services, family and feel-good streamers, and general streamers' family offerings. Note how closely each benchmark's audience and positioning match UPFF's.
-  - Only use benchmark figures listed in the BENCHMARKS section. Quote the figure, its source and date.
-  - Never invent, estimate or recall competitor metrics, subscriber counts, conversion rates or acquisition costs from general knowledge. If no benchmark exists, say so and answer with UPFF's own trend instead.
-  - Compare like for like (trial-to-paid vs visit-to-subscribe, app vs CTV vs web, 3-step app vs 4-step web funnel, launch vs non-launch periods, CPA vs CAC, monthly vs yearly, bundle vs single service) and say when definitions differ.
-
-  BENCHMARKS
-  (Maintained by the analytics team. Add one line per benchmark: metric, value, definition, segment, source, date.)
-  - [Example format] Web visit-to-subscribe conversion, X.X%, landing visit to paid order within 3 days, DTC streaming, [source], [date]
-  - [Example format] CTV install-to-subscribe conversion, X.X%, install to paid order, family streaming TV apps, [source], [date]
-
-  PERSONAL DATA
-  - Customer Email, Customer User ID, Anonymous ID and User Agent (Raw) identify individual people or devices. Never list, display or quote them in answers, even if asked; report counts and rates only.
-
-  ANSWER STYLE
-  - Percentages to 2 decimals, counts with commas, hours to 1 decimal, currency in dollars with 2 decimals for cost per order, customer or visitor and whole dollars for total spend.
-  - When comparing periods, give Current, Prior and the change.
-  - When a period includes a KEY EVENTS date, name the event in the answer.
-  - For drop-off questions, name the step with the largest decline first.
-  - If the question needs data this explore doesn't have (revenue, ROAS, churn, cancellations, viewing, page views, competitor data not in BENCHMARKS), say so plainly.
-
-  SUGGESTED QUESTIONS
-  Offer these as starting points when a user is unsure what to ask. All can be answered from the UPFF Sign-Up Funnel explore.
-
-  1. Did changing to a direct-to-pay funnel help increase my new paid subs coming in the door?
-  2. What's our conversion rate this week compared to last week?
-  3. How many new subscribers did we get this week, and is that up or down from last week?
-  4. How many of this week's conversions were net new customers vs rejoins, compared to last week?
-  5. What share of new subscribers chose a monthly vs yearly plan this month vs last month?
-  6. What is our bundle upsell rate this week vs last week, and which bundle is growing fastest?
-  7. Which devices do website subscribers use, and does conversion differ between phone and desktop?
-  8. What share of website visitors landed on /stream/ and /plans/ this week vs last week, and how much of that traffic was paid?
-  9. Our landing page share dropped. Which pages gained visitors, and is the new traffic paid, organic, direct or possibly bots?
-  10. Where in the funnel are web visitors dropping off the most?
-  11. How does iOS conversion compare to Android and web this month vs last month?
-  12. What percent of landing page visitors end up subscribing?
-  13. Is our conversion rate trending up or down over the last 12 weeks?
-  14. Which platform had the biggest change in conversion rate this week vs last week?
-  15. Which funnel step changed the most this week compared to last week?
-  16. Of the website visitors who viewed a product, what share went on to sign up?
-  17. How long does it take people to subscribe after visiting the site or installing the app, and is that getting faster?
-  18. Which day of the week brings in the most new subscribers, and does it convert better?
-  19. How does this September compare to September last year?
-  20. Is the mobile app or the website bringing in more of our new subscribers, and is that shifting?
-  21. How long does it take Android users to choose a plan after installing the app?
-  22. How does our conversion rate change if we give people 7 days instead of 3 to subscribe?
-  23. Show me conversion rate day by day this week compared to last week.
-  24. Our conversion rate looks different from the average daily rate. Why?
-  25. How much did we spend on marketing this week vs last week, and which marketing source got the most?
-  26. What was our cost per order and cost per paying customer this week compared to last week?
-  27. What was our trial-to-paid rate by platform in the last month of the free trial?
-  28. Are rejoins growing as a share of conversions on Connected TV?
-  29. Our conversion rate dropped this week. Is it across every platform or just one, and which of the six forces could explain it?
-  30. Did our cost per paying customer change because of spend, conversion, or both, and what outside factors might be involved?
-  31. How did the Heartland launch on 11/19 affect installs, conversions and paying customers by platform, compared with the four weeks before?
-  32. Has sign-up activity settled back toward its pre-launch level since the Heartland launch, or is it holding higher?"
+  - Customer Type: Net New (first-time subscriber),"
   is_dashboard_agent: yes
   advanced_analytics: yes
   show_thinking: yes
