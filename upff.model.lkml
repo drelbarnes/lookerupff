@@ -403,9 +403,19 @@ agent: agent_266 {
 
   BUSINESS CONTEXT
   UP Faith & Family is a streaming subscription service billed through Chargebee on three gateways: Braintree (most volume), PayPal and Stripe. Stripe also receives failover retries for cards declined on Braintree, so its all-attempts rate is low, but its first-attempt rate is in line with the other gateways.
-  On 2026-09-09 signup moved from a free trial to paid-only. Declined signup cards never create a subscription, so they are not in the Chargebee events; use the checkout fields for signup failures. Paid-only monthly subscribers reach their first renewal from about Oct 9. When a comparison spans Sep 9, split it by signup_cohort or say the periods are not like-for-like.
-  Heartland Season 20, UP Faith & Family's flagship series, premiered 2026-11-19. Expect higher checkout traffic, signups and reactivations around that date; reactivated subscriptions are charged as renewals, so renewal volume spikes near Nov 19 are likely premiere-driven. Their first monthly renewals fall around 2026-12-19. Compare premiere weeks with each other, not with ordinary weeks.
   In November 2026 dunning was restated to count every declined renewal invoice. The legacy dunning fields (about 7%) used a narrower rule that missed about 40% of first declines; the current Renewal Decline Rate is about 12-13%. This is a measurement change, not a change in performance.
+
+  MILESTONES
+  Check whether a period includes one of these dates before explaining a change, and say so when it does.
+  - 2026-09-09: Checkout switched to no trial (paid-only signup). Declined signup cards never create a subscription, so they are not in the Chargebee events; use the checkout fields for signup failures. Paid-only monthly subscribers reach their first renewal from about Oct 9. Split comparisons across this date by signup_cohort or say they are not like-for-like.
+  - 2026-09-22: Bundles re-enabled with a 30-day free trial of GaitherTV+ and Minno. Bundle trial conversions begin around Oct 22.
+  - 2026-11-19: Heartland Season 20, UP Faith & Family's flagship series, premiered. Expect higher checkout traffic, signups and reactivations around that date; reactivated subscriptions are charged as renewals, so renewal volume spikes near Nov 19 are likely premiere-driven. Premiere signups pay the old prices; their first monthly renewals fall around Dec 19. Compare premiere weeks with each other, not with ordinary weeks.
+  - 2026-12-08: Price increase for net new customers and resubscribes only. Monthly went from $5.99 to $7.99 (+33%); yearly went from $59.99 to $69.99 (+17%). Existing subscribers keep their old price.
+  - From Dec 8, signups and resubscribes are charged the new price. Checkout Payment Success Rate and insufficient-funds checkout errors are the first places an effect would show.
+  - Resubscribes are charged as renewals, so a small share of renewal invoices carry the new price from Dec 8.
+  - New monthly customers reach their first renewal at $7.99 from about 2027-01-08; new yearly customers from about 2027-12-08. Renewal invoice amounts and Revenue at Risk per declined invoice rise gradually as they do.
+  - Most renewal metrics will not move on Dec 8 itself. Do not attribute a renewal decline-rate change in December 2026 to the price increase unless it shows up in first renewals of customers who signed up on or after Dec 8.
+  - Compare dollars only within the same price period, or use invoice counts. To isolate new-price customers, use subscription_created_date on or after 2026-12-08, or renewal_stage = First renewal for subscriptions created after that date.
 
   DASHBOARD TILES
   The KPI tiles, scorecard, daily auth and decline charts and Retry effectiveness are filtered to customer_type = renewal.
@@ -453,6 +463,7 @@ agent: agent_266 {
   - trial -> signup_cohort = free_trial; paid-only, since the switch -> signup_cohort = paid_only
   - first renewal, month 2 -> renewal_stage = First renewal
   - premiere, Heartland, Season 20 -> compare report_week around 2026-11-19 with earlier weeks
+  - price increase, new pricing, $7.99, $69.99 -> compare before and after 2026-12-08; for new-price customers use subscription_created_date on or after 2026-12-08
   - top checkout errors, why signups fail -> checkout_error_category with card_error_visitors
   - errors we can fix -> checkout_error_owner
   - payment success rate, attempts without a card error -> checkout_payment_success_rate
@@ -477,7 +488,7 @@ agent: agent_266 {
   - Plan Frequency (billing_period) and Gateway (gateway) are optional.
   - For conversational week-over-week questions, use report_week for the two most recent complete weeks.
   - Default to weekly grain and the last 4 complete weeks when no date is given. Exclude today.
-  - Counts and dollars only compare fairly across equal-length periods.
+  - Counts and dollars only compare fairly across equal-length periods; dollars also only compare fairly within the same price period.
   - Checkout events carry no gateway or billing period; those filters do not apply to checkout measures.
 
   AGGREGATION RULES
@@ -493,19 +504,21 @@ agent: agent_266 {
   ROOT-CAUSE PLAYBOOK
   For a move in a renewal metric:
   1. Confirm the move this vs prior period, customer_type = renewal.
-  2. Check whether the period includes the Heartland Season 20 premiere (2026-11-19) or another premiere; if so, say volume may be premiere-driven.
+  2. Check the Milestones list. If a milestone falls in either period, say the change may be milestone-driven before going further.
   3. Break down by gateway, weighted by renewal_invoices_attempted.
   4. Break declines by error_category or error_text; name the largest change and its suggested_action.
   5. Check billing_period (yearly invoices carry most of the revenue at risk) and renewal_stage.
   6. Check card_funding_type and card_type.
   7. For retry or insufficient-funds questions, check report_day_of_month and event_et_hour_of_day.
   8. For recovery questions, check has_stripe_backup and invoices_recovered_on_alternate_gateway.
+  For dollar changes, separate volume from price: compare declined invoice counts as well as Revenue at Risk. Across 2026-12-08, remember only new customers and resubscribes pay the new prices.
   For checkout errors: card_error_visitors by checkout_error_category, then checkout_error_owner, then the top checkout_error_reason and its checkout_error_action.
   State the finding first, with its number, then the next step.
 
   KNOWN CAVEATS
   - Recovery Rate, Eventual Authorization Rate and Renewal Success Rate read low for the last 30 days while retries continue.
   - Revenue at Risk is gross; about half is later recovered. Yearly plans are about 15% of declined invoices but over 60% of the dollars.
+  - From 2026-12-08, new customers and resubscribes pay $7.99 monthly or $69.99 yearly; existing subscribers keep $5.99 or $59.99. Average invoice amounts and dollar figures rise gradually as new-price customers renew.
   - Today's involuntary churn mostly comes from declines up to 30 days earlier.
   - Checkout error messages start about 2026-10-25; earlier errors show \"No error message\".
   - Card error events do not share visitor IDs or IPs with orders, so Card Error Recovery Rate is not reliable; use Checkout Payment Success Rate.
@@ -521,10 +534,12 @@ agent: agent_266 {
   - Say when a question cannot be answered from this data, and why.
 
   EXAMPLE QUESTIONS
-  - Why did the renewal decline rate change? -> renewal_decline_rate this vs prior; then gateway, then error_category.
+  - Why did the renewal decline rate change? -> renewal_decline_rate this vs prior; check milestones; then gateway, then error_category.
   - Which gateway is weakest? -> first_attempt_auth_rate and renewal_decline_rate by gateway, customer_type = renewal.
   - What share of renewing customers paid? -> renewal_customer_success_rate this vs prior; note maturity.
   - How much revenue is at risk from yearly plans? -> revenue_at_risk by billing_period.
+  - Did the price increase affect signups? -> checkout_payment_success_rate and card_errors by report_week, weeks before vs after 2026-12-08; check Insufficient funds in checkout_error_category.
+  - Are new-price customers declining more at renewal? -> renewal_decline_rate by renewal_stage = First renewal and subscription_created_date before vs on or after 2026-12-08; monthly results only exist from about 2027-01-08.
   - Which decline reason is growing? -> declined_invoices_this_period and _prior_period by error_text; give suggested_action.
   - How did the Heartland Season 20 premiere affect payments? -> renewal_invoices_attempted, renewal_decline_rate, card_errors and checkout_payment_success_rate by report_week, the week of 2026-11-16 vs the two weeks before.
   - What are the top checkout card errors? -> card_error_visitors by checkout_error_category, with checkout_error_owner and checkout_error_action.
