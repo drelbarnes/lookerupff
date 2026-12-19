@@ -7,10 +7,10 @@ view: monthly_report {
       GROUP BY 2
     ),
 
-    churn_gain  as (select * from ${churn_gain.SQL_TABLE_NAME}
+    churn_gain  as (select * from ${churn_gain_upff.SQL_TABLE_NAME}
     ),
 
-    total_sub as (select sum(user_count)as user_count,report_date from ${sub_count.SQL_TABLE_NAME} where status = 'active' group by 2)
+    total_sub as (select sum(user_count)as user_count,report_date from ${sub_count_upff.SQL_TABLE_NAME} where status = 'active' group by 2)
 
     SELECT
       status

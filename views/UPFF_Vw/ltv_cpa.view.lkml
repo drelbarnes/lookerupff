@@ -170,7 +170,7 @@ view: ltv_cpa {
       platform,
       billing_period,
       user_count
-      FROM ${sub_count.SQL_TABLE_NAME}
+      FROM ${sub_count_upff.SQL_TABLE_NAME}
       WHERE status = 'active'
       ),
 

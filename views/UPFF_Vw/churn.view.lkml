@@ -5,6 +5,9 @@ view: churn {
     SELECT report_date
     FROM ${configg.SQL_TABLE_NAME}
 ),
+backfill_cfg as (
+  SELECT report_date from ${config_backfill.SQL_TABLE_NAME}
+),
 
  vimeo_cancel_events AS (
     SELECT
@@ -52,7 +55,7 @@ chargebee_cancelled AS (
     FROM ${churn_web.SQL_TABLE_NAME}
     WHERE secs_since_activation > 10000
       AND is_up
-      AND event_date_utc >= (SELECT MAX(report_date) FROM cfg)
+      AND event_date_utc >= (select * from backfill_cfg)
 
     UNION ALL
 
@@ -67,7 +70,7 @@ chargebee_cancelled AS (
         'paused' as churn_type
     FROM chargebee_webhook_events.subscription_paused
     WHERE content_subscription_subscription_items LIKE '%UP%'
-      AND DATE(timestamp) >= (SELECT MAX(report_date) FROM cfg)
+      AND DATE(timestamp) >= (select * from backfill_cfg)
 ),
 
 all_cancelled AS (

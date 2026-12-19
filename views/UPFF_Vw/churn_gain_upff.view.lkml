@@ -1,4 +1,4 @@
-view: churn_gain {
+view: churn_gain_upff {
   derived_table: {
 
 
@@ -25,6 +25,57 @@ view: churn_gain {
       platform
       FROM (
 
+      SELECT
+        user_count
+        ,report_date
+        ,billing_period
+        ,platform
+        ,'churn' as status
+      From ${churn.SQL_TABLE_NAME}
+      WHERE churn_type = 'voluntary'
+
+      UNION ALL
+      SELECT
+        user_count
+        ,report_date
+        ,billing_period
+        ,platform
+        ,'paused' as status
+      From ${churn.SQL_TABLE_NAME}
+      WHERE churn_type = 'paused'
+
+      UNION ALL
+      SELECT
+        user_count
+        ,report_date
+        ,billing_period
+        ,platform
+        ,churn_type as status
+      From ${churn.SQL_TABLE_NAME}
+      WHERE churn_type = 'dunning'
+
+      UNION ALL
+      SELECT
+        COUNT(distinct user_id) as user_count
+        ,report_date
+        ,billing_period
+        ,platform
+        ,'reacquisition' as status
+      From ${vimeo.SQL_TABLE_NAME}
+      GROUP BY 2,3,4,5
+
+      UNION ALL
+      SELECT
+        COUNT(distinct user_id) as user_count
+        ,report_date
+        ,billing_period
+        ,CASE WHEN platform like '%web%' THEN 'web' ELSE platform END AS platform
+        ,'new_paid' as status
+      From ${free_trials.SQL_TABLE_NAME}
+      where report_date >= '2026-09-09'
+      GROUP BY 2,3,4,5
+
+/*
       SELECT user_count, report_date, billing_period, platform, 'churn'::VARCHAR AS status
       FROM (
       SELECT COUNT(DISTINCT user_id) AS user_count, report_date, billing_period, platform
@@ -65,7 +116,7 @@ view: churn_gain {
       ) a
       LEFT JOIN (
       SELECT report_date, user_id, billing_period, platform
-      FROM ${UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
+      FROM UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
       WHERE platform != 'Chargebee'
       and report_date >= (select * from backfill_cfg)
       ) b
@@ -95,6 +146,8 @@ view: churn_gain {
       GROUP BY 2, 3, 4
       ) paused_count
 
+      */
+
       UNION ALL
 
       SELECT user_count, report_date, billing_period, platform, 'converted'::VARCHAR AS status
@@ -117,34 +170,19 @@ view: churn_gain {
       UNION ALL
 
       SELECT
-      b.report_date,
-      b.user_id,
-      b.billing_period,
-      a.platform
-      FROM (
-      SELECT report_date, user_id, billing_period, platform
-      FROM ${UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
-      WHERE platform != 'Chargebee'
-      and report_date = (select * from backfill_cfg)
-      ) a
-      RIGHT JOIN (
-      SELECT DISTINCT
-      CAST(customer_id AS VARCHAR)     AS user_id,
-      subscription_frequency::VARCHAR  AS billing_period,
-      event_type::VARCHAR              AS event_type,
-      DATE(event_occurred_at)          AS report_date
-      FROM customers.new_customers
-      WHERE subscription_frequency != 'custom'
-      AND date(event_occurred_at) >= (select * from backfill_cfg)
-      ) b
-      ON a.report_date = b.report_date AND a.user_id = b.user_id
-      WHERE b.event_type = 'Free Trial to Paid'
+        date(timestamp) as report_date
+        ,user_id
+        ,subscription_frequency as billing_period
+        ,platform
+      FROM vimeo_ott_webhook.customer_product_free_trial_converted
       ) conversion_src
       GROUP BY 2, 3, 4
       ) conversion_count
 
-      UNION ALL
 
+
+
+/*
       SELECT user_count, report_date, billing_period, platform, 'reacquisition'::VARCHAR AS status
       FROM (
       SELECT COUNT(DISTINCT user_id) AS user_count, report_date, billing_period, platform
@@ -177,6 +215,8 @@ view: churn_gain {
       AND  DATE(DATEADD(HOUR, +18, timestamp)) >= (select * from backfill_cfg)
 
       UNION ALL
+
+      */
 /*
       SELECT
       b.report_date,
@@ -199,6 +239,7 @@ view: churn_gain {
       ) b
       ON a.report_date = b.report_date AND a.user_id = b.user_id
       WHERE b.event_type = 'Direct to Paid' */
+      /*
       select
       report_date,
         user_id,
@@ -222,7 +263,9 @@ view: churn_gain {
       ) reacq_src
       GROUP BY 2, 3, 4
       ) re_acquisition_count
+      */
 
+/*
       UNION ALL
 
       SELECT user_count, report_date, billing_period, platform, 'dunning'::VARCHAR AS status
@@ -249,9 +292,8 @@ view: churn_gain {
       ) dunning_pre
       GROUP BY 2, 3, 4
       ) dunning_count
-
-      UNION ALL
-
+*/
+/*
       SELECT user_count, report_date, billing_period, platform, 'new_paid'::VARCHAR AS status
       FROM (
       SELECT COUNT(DISTINCT user_id) AS user_count, report_date, billing_period, platform
@@ -294,7 +336,7 @@ UNION ALL
       ) new_paid_pre
       GROUP BY 2, 3, 4
       ) new_paid_count
-
+*/
       ) result
       GROUP BY 2, 3, 4, 5
 
@@ -358,9 +400,8 @@ UNION ALL
     sql_trigger_value:
     SELECT TO_CHAR(
 sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -771, GETDATE()), 'YYYY-MM-DD') ;;
-    #sql_trigger_value:  SELECT TO_CHAR(DATE_TRUNC('day', CURRENT_TIMESTAMP) + INTERVAL '9 hours 45 minutes', 'YYYY-MM-DD');;
-      distribution: "report_date"
-      sortkeys: ["report_date"]
+    distribution: "report_date"
+    sortkeys: ["report_date"]
     }
 
   dimension: user_id {

@@ -1,6 +1,10 @@
 view: ios {
   derived_table: {
-    sql: with apple AS (
+    sql:
+    , backfill_cfg as (
+  SELECT report_date from ${config_backfill.SQL_TABLE_NAME}
+),
+apple AS (
           SELECT
             date("date") AS report_date,
             CASE
@@ -13,7 +17,7 @@ view: ios {
             END AS billing_period,
             paying_subscribers
         FROM http_api.subscription_summary_daily
-        WHERE date("date") >= '2026-09-20'
+        WHERE date("date") >= (select * from backfill_cfg)
       ),
           new_apple AS (
         SELECT
@@ -39,7 +43,7 @@ view: ios {
             select
             report_date
             from generate_dates
-            where report_date >= '2026-09-20'),
+            where report_date >= (select * from backfill_cfg)),
         new_apple2 as(
             SELECT
               rd.report_date

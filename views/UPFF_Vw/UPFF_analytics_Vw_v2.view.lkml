@@ -5,15 +5,18 @@ view: UPFF_analytics_Vw_v2 {
   SELECT report_date
   FROM ${configg.SQL_TABLE_NAME}
 ),
+ backfill_cfg as (
+  SELECT report_date from ${config_backfill.SQL_TABLE_NAME}
+),
 
       chargebee_subscriptions as (
-      select * from http_api.chargebee_subscriptions where  CAST(uploaded_at AS DATE) >= (current_date - 220)
+      select * from http_api.chargebee_subscriptions where  CAST(uploaded_at AS DATE) >= (select * from backfill_cfg)
       --(SELECT MAX(report_date) FROM cfg)
       ),
 
       vimeo_subscriptions as(
       -- select * from customers.all_customers where report_date = TO_CHAR(CURRENT_DATE, 'YYYY-MM-DD') --
-      select * from customers.all_customers where report_date >= (current_date - 220)
+      select * from customers.all_customers where report_date >= (select * from backfill_cfg)
       --(SELECT max(report_date) FROM cfg)
       and action !='follow'),
 

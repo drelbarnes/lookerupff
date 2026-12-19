@@ -20,6 +20,7 @@ view: churn_web {
       FROM ${chargebee_cancellations.SQL_TABLE_NAME}
       WHERE is_up
         AND activated_at_epoch IS NOT NULL
+        and secs_since_activation > 10000
       ;;
   }
 

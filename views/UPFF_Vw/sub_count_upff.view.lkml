@@ -1,8 +1,11 @@
-view: sub_count {
+view: sub_count_upff {
   derived_table: {
 
 
     sql:
+    ,backfill_cfg as (
+  SELECT report_date from ${config_backfill.SQL_TABLE_NAME}
+  )
 -- calculate
    ,live_counts AS (
     SELECT
@@ -15,7 +18,7 @@ view: sub_count {
         billing_period
     FROM ${UPFF_analytics_Vw_v2.SQL_TABLE_NAME}
     WHERE status IN ('active', 'non_renewing', 'enabled')
-      AND report_date >= CURRENT_DATE - 1
+      AND report_date >= (select * from backfill_cfg)
       AND platform <> 'ios'
     GROUP BY 2, 3, 4
 ),
@@ -69,7 +72,7 @@ all_rows AS (
         billing_period,
         'active'::VARCHAR AS status
     FROM ${ios.SQL_TABLE_NAME}
-    WHERE report_date >= CURRENT_DATE - 1
+    WHERE report_date >= (select * from backfill_cfg)
 
     UNION ALL
 
@@ -80,7 +83,7 @@ all_rows AS (
         billing_period,
         'active'::VARCHAR AS status
     FROM ${paid_sub_count.SQL_TABLE_NAME}
-    WHERE report_date < CURRENT_DATE - 1
+    WHERE report_date < (select * from backfill_cfg)
 )
 SELECT
     CAST(user_count AS BIGINT) AS user_count,

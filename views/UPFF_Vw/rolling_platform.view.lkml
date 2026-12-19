@@ -4,7 +4,7 @@ view: rolling_platform {
 
 
 ,sub_count as (
-select * from ${sub_count.SQL_TABLE_NAME}
+select * from ${sub_count_upff.SQL_TABLE_NAME}
 ),
 cfg AS (
   SELECT report_date
@@ -15,6 +15,19 @@ backfill_cfg as (
   SELECT report_date from ${config_backfill.SQL_TABLE_NAME}
 ),
 
+churn_ AS (
+ SELECT
+        user_count,
+        billing_period,
+       report_date,
+        DATE_TRUNC('month', report_date) AS month_start,
+
+        platform
+        FROM ${churn.SQL_TABLE_NAME}
+        WHERE report_date >= (select * from backfill_cfg)
+      ),
+/*
+
       -- 2) Chargebee cancellations -> treat as 'web' platform (adjust if you prefer a different label)
       user_cancelled_counts2 AS (
  SELECT
@@ -24,14 +37,14 @@ backfill_cfg as (
         DATE_TRUNC('month', report_date) AS month_start,
 
         'web'::VARCHAR AS platform
-        FROM ${chargebee_cancellations.SQL_TABLE_NAME}
+        FROM {chargebee_cancellations.SQL_TABLE_NAME}
         WHERE
         secs_since_activation > 10000
         -- The dunning exclusion is still switched off, as before. The old
         -- commented-out version, if restored, would replace the line above with:
         --   ((NOT is_dunning AND secs_since_activation > 10000) OR cancel_reason_code IS NULL)
         AND is_up
-        AND event_date_utc >= (SELECT max(report_date) - 31 FROM cfg)
+        AND event_date_utc >= (select * from backfill_cfg)
       ),
 
 
@@ -59,6 +72,7 @@ backfill_cfg as (
       ),
 
 
+
       -- 4) Union all cancellations across sources (now with platform)
       user_cancelled_counts AS (
       SELECT report_date, user_id, billing_period, month_start, platform
@@ -67,20 +81,32 @@ backfill_cfg as (
       SELECT report_date, user_id, billing_period, month_start, platform
       FROM vm
       ),
+      */
 
       -- 5) 30-day rolling unique cancellations by platform
-      rolling_churn AS (
-      SELECT
-      t1.report_date,
-      t1.platform,
-      COUNT(DISTINCT CASE WHEN t2.billing_period = 'monthly' THEN t2.user_id END) AS rolling_30_day_unique_user_count_monthly,
-      COUNT(DISTINCT CASE WHEN t2.billing_period = 'yearly'  THEN t2.user_id END) AS rolling_30_day_unique_user_count_yearly
-      FROM user_cancelled_counts t1
-      JOIN user_cancelled_counts t2
-      ON t2.report_date BETWEEN t1.report_date - INTERVAL '29 days' AND t1.report_date
-      AND t2.platform = t1.platform       -- important: scope rolling window to same platform
-      GROUP BY t1.report_date, t1.platform
-      ),
+      report_dates AS (
+    SELECT DISTINCT report_date, platform
+    FROM churn_
+    WHERE report_date >= (SELECT * FROM backfill_cfg)
+),
+
+rolling_churn AS (
+    SELECT
+        d.report_date,
+        d.platform,
+        SUM(CASE WHEN c.billing_period = 'monthly'
+                 THEN COALESCE(c.user_count, 0) ELSE 0 END)
+            AS rolling_30_day_unique_user_count_monthly,
+        SUM(CASE WHEN c.billing_period = 'yearly'
+                 THEN COALESCE(c.user_count, 0) ELSE 0 END)
+            AS rolling_30_day_unique_user_count_yearly
+    FROM report_dates d
+    JOIN churn_ c
+        ON c.platform = d.platform
+        AND c.report_date BETWEEN d.report_date - INTERVAL '29 days'
+                              AND d.report_date
+    GROUP BY d.report_date, d.platform
+),
 
 
       total_paid_subs AS (
