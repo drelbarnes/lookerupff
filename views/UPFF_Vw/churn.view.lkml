@@ -55,7 +55,7 @@ chargebee_cancelled AS (
     FROM ${churn_web.SQL_TABLE_NAME}
     WHERE secs_since_activation > 10000
       AND is_up
-      AND event_date_utc >= (select * from backfill_cfg)
+      --AND event_date_utc >= (select * from backfill_cfg)
 
     UNION ALL
 
@@ -70,7 +70,7 @@ chargebee_cancelled AS (
         'paused' as churn_type
     FROM chargebee_webhook_events.subscription_paused
     WHERE content_subscription_subscription_items LIKE '%UP%'
-      AND DATE(timestamp) >= (select * from backfill_cfg)
+      --AND DATE(timestamp) >= (select * from backfill_cfg)
 ),
 
 all_cancelled AS (

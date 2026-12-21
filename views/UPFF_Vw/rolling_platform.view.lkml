@@ -24,7 +24,7 @@ churn_ AS (
 
         platform
         FROM ${churn.SQL_TABLE_NAME}
-        WHERE report_date >= (select * from backfill_cfg)
+        WHERE report_date >= (select * from backfill_cfg)-40
       ),
 /*
 
@@ -87,7 +87,7 @@ churn_ AS (
       report_dates AS (
     SELECT DISTINCT report_date, platform
     FROM churn_
-    WHERE report_date >= (SELECT * FROM backfill_cfg)
+    WHERE report_date >= (SELECT * FROM backfill_cfg)-40
 ),
 
 rolling_churn AS (
