@@ -159,92 +159,92 @@ view: upff_signup_funnel {
     sql:
       WITH
 
-            -- ---------- Unioned event sources ----------
-            -- Web carries Segment UTM fields (context_campaign_*) and the browser user agent; mobile and CTV apps have neither.
-            entry_events AS (
-                SELECT 'iOS'::VARCHAR(32) AS platform, COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
-                       CAST(NULL AS VARCHAR(512)) AS campaign_source,
-                       CAST(NULL AS VARCHAR(512)) AS campaign_name,
-                       CAST(NULL AS VARCHAR(512)) AS campaign_medium,
-                       CAST(NULL AS VARCHAR(512)) AS campaign_content,
-                       CAST(NULL AS VARCHAR(512)) AS campaign_term,
-                       'Mobile App (no UTM)'::VARCHAR(64) AS marketing_platform,
-                       CAST(NULL AS VARCHAR(2048)) AS user_agent,
-                       CAST(NULL AS VARCHAR(1024)) AS landing_path
-                FROM ios.app_installed
-                UNION ALL
-                SELECT 'Android', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       'Mobile App (no UTM)'::VARCHAR(64),
-                       CAST(NULL AS VARCHAR(2048)),
-                       CAST(NULL AS VARCHAR(1024))
-                FROM android.app_installed
-                UNION ALL
-                SELECT 'Roku', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'device:' || NULLIF(TRIM(device_id::VARCHAR(256)), '')) AS anonymous_id, received_at,
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       'Connected TV (no UTM)'::VARCHAR(64),
-                       CAST(NULL AS VARCHAR(2048)),
-                       CAST(NULL AS VARCHAR(1024))
-                FROM roku.app_installed
-                UNION ALL
-                SELECT 'Amazon Fire TV', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       'Connected TV (no UTM)'::VARCHAR(64),
-                       CAST(NULL AS VARCHAR(2048)),
-                       CAST(NULL AS VARCHAR(1024))
-                FROM amazon_fire_tv.app_installed
-                UNION ALL
-                SELECT 'Vizio TV', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'device:' || NULLIF(TRIM(device_id::VARCHAR(256)), '')) AS anonymous_id, received_at,
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
-                       'Connected TV (no UTM)'::VARCHAR(64),
-                       CAST(NULL AS VARCHAR(2048)),
-                       CAST(NULL AS VARCHAR(1024))
-                FROM vizio_tv.app_installed
-                UNION ALL
-                SELECT 'Web', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
-                       context_campaign_source::VARCHAR(512),
-                       context_campaign_name::VARCHAR(512),
-                       context_campaign_medium::VARCHAR(512),
-                       context_campaign_content::VARCHAR(512),
-                       context_campaign_term::VARCHAR(512),
-                       CASE
-                         WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
-                              AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')
-                              AND LOWER(context_campaign_name) LIKE '%display%'                       THEN 'Google Display'
-                         WHEN LOWER(context_campaign_source) = 'youtube'                              THEN 'YouTube'
-                         WHEN LOWER(context_campaign_source) = 'chatgpt.com'                          THEN 'ChatGPT'
-                         WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
-                              AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')
-                              AND (LOWER(context_campaign_name) LIKE '%pmax%'
-                                   OR LOWER(context_campaign_name) LIKE '%performance max%')          THEN 'Google PMax'
-                         WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
-                              AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')          THEN 'Google Search'
-                         WHEN LOWER(context_campaign_source) IN ('facebook','meta','ig','fb','an','fb-sitelink','th','msg',
-                                                                 'site_source_name','site.source.name','campaign.name')
-                              OR LOWER(context_campaign_source) LIKE 'meta%'                          THEN 'Meta Ads'
-                         WHEN LOWER(context_campaign_source) IN ('bing','bing_ads','microsoft','msn') THEN 'Bing Ads'
-                         WHEN LOWER(context_campaign_source) IN ('hubspot','hubspot_upff','hubspot_uptv')
-                              OR LOWER(context_campaign_medium) LIKE 'email%'                         THEN 'HubSpot'
-                         WHEN LOWER(context_campaign_source) IN ('uptv','uptv_movies_app')            THEN 'UPtv Digital'
-                         WHEN LOWER(context_campaign_medium) = 'organic'
-                              AND LOWER(context_campaign_source) IN ('google','bing','duckduckgo','yahoo') THEN 'Organic Search'
-                         WHEN LOWER(context_campaign_medium) IN ('social','organic_social')
-                              OR (LOWER(context_campaign_medium) = 'organic'
-                                  AND LOWER(context_campaign_source) IN ('facebook','instagram','tiktok','x','twitter','linkedin'))
-                                                                                                      THEN 'Organic Social'
-                         WHEN LOWER(context_campaign_source) IN ('organic','direct')                  THEN 'Others'
-                         WHEN context_campaign_source IS NULL                                         THEN 'Unknown'
-                         ELSE 'Others'
-                       END::VARCHAR(64),
-                       context_user_agent::VARCHAR(2048),
-                       LOWER(TRIM(path))::VARCHAR(1024)
-                FROM javascript_upff_home.pages
-                --WHERE path IN ('/stream/', '/subscribe/')
-            ),
+                  -- ---------- Unioned event sources ----------
+                  -- Web carries Segment UTM fields (context_campaign_*) and the browser user agent; mobile and CTV apps have neither.
+                  entry_events AS (
+                      SELECT 'iOS'::VARCHAR(32) AS platform, COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
+                             CAST(NULL AS VARCHAR(512)) AS campaign_source,
+                             CAST(NULL AS VARCHAR(512)) AS campaign_name,
+                             CAST(NULL AS VARCHAR(512)) AS campaign_medium,
+                             CAST(NULL AS VARCHAR(512)) AS campaign_content,
+                             CAST(NULL AS VARCHAR(512)) AS campaign_term,
+                             'Mobile App (no UTM)'::VARCHAR(64) AS marketing_platform,
+                             CAST(NULL AS VARCHAR(2048)) AS user_agent,
+                             CAST(NULL AS VARCHAR(1024)) AS landing_path
+                      FROM ios.app_installed
+                      UNION ALL
+                      SELECT 'Android', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             'Mobile App (no UTM)'::VARCHAR(64),
+                             CAST(NULL AS VARCHAR(2048)),
+                             CAST(NULL AS VARCHAR(1024))
+                      FROM android.app_installed
+                      UNION ALL
+                      SELECT 'Roku', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'device:' || NULLIF(TRIM(device_id::VARCHAR(256)), '')) AS anonymous_id, received_at,
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             'Connected TV (no UTM)'::VARCHAR(64),
+                             CAST(NULL AS VARCHAR(2048)),
+                             CAST(NULL AS VARCHAR(1024))
+                      FROM roku.app_installed
+                      UNION ALL
+                      SELECT 'Amazon Fire TV', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             'Connected TV (no UTM)'::VARCHAR(64),
+                             CAST(NULL AS VARCHAR(2048)),
+                             CAST(NULL AS VARCHAR(1024))
+                      FROM amazon_fire_tv.app_installed
+                      UNION ALL
+                      SELECT 'Vizio TV', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'device:' || NULLIF(TRIM(device_id::VARCHAR(256)), '')) AS anonymous_id, received_at,
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             CAST(NULL AS VARCHAR(512)), CAST(NULL AS VARCHAR(512)),
+                             'Connected TV (no UTM)'::VARCHAR(64),
+                             CAST(NULL AS VARCHAR(2048)),
+                             CAST(NULL AS VARCHAR(1024))
+                      FROM vizio_tv.app_installed
+                      UNION ALL
+                      SELECT 'Web', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
+                             context_campaign_source::VARCHAR(512),
+                             context_campaign_name::VARCHAR(512),
+                             context_campaign_medium::VARCHAR(512),
+                             context_campaign_content::VARCHAR(512),
+                             context_campaign_term::VARCHAR(512),
+                             CASE
+                               WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
+                                    AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')
+                                    AND LOWER(context_campaign_name) LIKE '%display%'                       THEN 'Google Display'
+                               WHEN LOWER(context_campaign_source) = 'youtube'                              THEN 'YouTube'
+                               WHEN LOWER(context_campaign_source) = 'chatgpt.com'                          THEN 'ChatGPT'
+                               WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
+                                    AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')
+                                    AND (LOWER(context_campaign_name) LIKE '%pmax%'
+                                         OR LOWER(context_campaign_name) LIKE '%performance max%')          THEN 'Google PMax'
+                               WHEN LOWER(context_campaign_source) IN ('google','google_ads','adwords')
+                                    AND LOWER(context_campaign_medium) IN ('cpc','ppc','paid','g')          THEN 'Google Search'
+                               WHEN LOWER(context_campaign_source) IN ('facebook','meta','ig','fb','an','fb-sitelink','th','msg',
+                                                                       'site_source_name','site.source.name','campaign.name')
+                                    OR LOWER(context_campaign_source) LIKE 'meta%'                          THEN 'Meta Ads'
+                               WHEN LOWER(context_campaign_source) IN ('bing','bing_ads','microsoft','msn') THEN 'Bing Ads'
+                               WHEN LOWER(context_campaign_source) IN ('hubspot','hubspot_upff','hubspot_uptv')
+                                    OR LOWER(context_campaign_medium) LIKE 'email%'                         THEN 'HubSpot'
+                               WHEN LOWER(context_campaign_source) IN ('uptv','uptv_movies_app')            THEN 'UPtv Digital'
+                               WHEN LOWER(context_campaign_medium) = 'organic'
+                                    AND LOWER(context_campaign_source) IN ('google','bing','duckduckgo','yahoo') THEN 'Organic Search'
+                               WHEN LOWER(context_campaign_medium) IN ('social','organic_social')
+                                    OR (LOWER(context_campaign_medium) = 'organic'
+                                        AND LOWER(context_campaign_source) IN ('facebook','instagram','tiktok','x','twitter','linkedin'))
+                                                                                                            THEN 'Organic Social'
+                               WHEN LOWER(context_campaign_source) IN ('organic','direct')                  THEN 'Others'
+                               WHEN context_campaign_source IS NULL                                         THEN 'Unknown'
+                               ELSE 'Others'
+                             END::VARCHAR(64),
+                             context_user_agent::VARCHAR(2048),
+                             LOWER(TRIM(path))::VARCHAR(1024)
+                      FROM javascript_upff_home.pages
+                      --WHERE path IN ('/stream/', '/subscribe/')
+                  ),
 
       sign_up_viewed_events AS (
       SELECT 'iOS'::VARCHAR(32) AS platform, COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at FROM ios.sign_up_viewed
@@ -286,7 +286,7 @@ view: upff_signup_funnel {
       --   Plan frequency, apps: context_transaction_product_sku contains 'monthly' or 'yearly'
       --     (e.g. monthly, upfaithmonthly, com.upfaithandfamily.monthly). Vizio TV has no
       --     product SKU field yet, so its plan frequency is Unknown.
-      --     Web: value (5.99 = Monthly, 59.99 = Yearly; under 30 = Monthly, 30+ = Yearly).
+      --     Web: value, cast to a number (5.99/7.99 = Monthly, 59.99/69.99 = Yearly; under $30 = Monthly).
       order_completed_events AS (
       SELECT 'iOS'::VARCHAR(32) AS platform, COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at,
       LOWER(TRIM(user_email))::VARCHAR(320) AS customer_email,
@@ -317,7 +317,11 @@ view: upff_signup_funnel {
       UNION ALL
       SELECT 'Web', COALESCE(NULLIF(TRIM(anonymous_id), ''), 'ip:' || NULLIF(TRIM(context_ip), '')) AS anonymous_id, received_at, LOWER(TRIM(user_email)), TRIM(user_id::VARCHAR(256)),
       'Net New',
-      CASE WHEN value IS NULL THEN 'Unknown' WHEN value < 30 THEN 'Monthly' ELSE 'Yearly' END
+      -- value is cast to a number first: if it is stored as text, '7.99' < 30 compares as
+      -- text ('7' > '3') and every order reads as Yearly. Under $30 = Monthly, $30+ = Yearly.
+      CASE WHEN NULLIF(TRIM(value::VARCHAR), '') IS NULL THEN 'Unknown'
+      WHEN NULLIF(TRIM(value::VARCHAR), '')::FLOAT < 30 THEN 'Monthly'
+      ELSE 'Yearly' END
       FROM javascript_upentertainment_checkout.order_completed
       WHERE brand = 'upfaithandfamily'
       UNION ALL
@@ -1725,6 +1729,142 @@ view: upff_signup_funnel {
     type: average
     sql: CASE WHEN ${TABLE}.step_number = 1 AND ${TABLE}.order_completed_at < '2026-09-09' AND COALESCE(${TABLE}.order_type, '') <> 'Rejoin' THEN ${days_order_to_paid} END ;;
     value_format_name: decimal_1
+  }
+
+  # ---------------------------------------------------------------------------
+  # Plan frequency columns (Monthly vs Yearly side by side, any grouping)
+  # ---------------------------------------------------------------------------
+
+  measure: monthly_conversions_current {
+    group_label: "Plan Frequency"
+    label: "Monthly Conversions (Current Period)"
+    description: "Current-period conversions on the monthly plan. Use as a column next to Platform, Customer Type or other fields to show monthly and yearly side by side. Also called: monthly sign-ups, monthly subscribers, month-to-month orders. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.period = 'Current' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Monthly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.period = 'Current' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN ${TABLE}.est_monthly_share END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: monthly_conversion_rate_current {
+    group_label: "Plan Frequency"
+    label: "Monthly Conversion Rate (Current Period)"
+    description: "Current-period monthly-plan conversions divided by all current-period entries."
+    type: number
+    sql: 1.0 * ${monthly_conversions_current} / NULLIF(${entries_current}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: yearly_conversions_current {
+    group_label: "Plan Frequency"
+    label: "Yearly Conversions (Current Period)"
+    description: "Current-period conversions on the yearly plan. Use as a column next to Platform, Customer Type or other fields to show monthly and yearly side by side. Also called: yearly sign-ups, yearly subscribers, annual orders. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.period = 'Current' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Yearly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.period = 'Current' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN (1 - ${TABLE}.est_monthly_share) END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: yearly_conversion_rate_current {
+    group_label: "Plan Frequency"
+    label: "Yearly Conversion Rate (Current Period)"
+    description: "Current-period yearly-plan conversions divided by all current-period entries."
+    type: number
+    sql: 1.0 * ${yearly_conversions_current} / NULLIF(${entries_current}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: yearly_share_current {
+    group_label: "Plan Frequency"
+    label: "Yearly Share of Conversions (Current Period)"
+    description: "Share of current-period conversions with a known plan that chose Yearly (Yearly / (Monthly + Yearly)). Monthly share = 100% minus this. Also called: annual mix, plan mix."
+    type: number
+    sql: 1.0 * ${yearly_conversions_current} / NULLIF(${monthly_conversions_current} + ${yearly_conversions_current}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: monthly_conversions_prior {
+    group_label: "Plan Frequency"
+    label: "Monthly Conversions (Prior Period)"
+    description: "Prior-period conversions on the monthly plan. Use as a column next to Platform, Customer Type or other fields to show monthly and yearly side by side. Also called: monthly sign-ups, monthly subscribers, month-to-month orders. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.period = 'Prior' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Monthly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.period = 'Prior' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN ${TABLE}.est_monthly_share END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: monthly_conversion_rate_prior {
+    group_label: "Plan Frequency"
+    label: "Monthly Conversion Rate (Prior Period)"
+    description: "Prior-period monthly-plan conversions divided by all prior-period entries."
+    type: number
+    sql: 1.0 * ${monthly_conversions_prior} / NULLIF(${entries_prior}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: yearly_conversions_prior {
+    group_label: "Plan Frequency"
+    label: "Yearly Conversions (Prior Period)"
+    description: "Prior-period conversions on the yearly plan. Use as a column next to Platform, Customer Type or other fields to show monthly and yearly side by side. Also called: yearly sign-ups, yearly subscribers, annual orders. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.period = 'Prior' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Yearly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.period = 'Prior' AND ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN (1 - ${TABLE}.est_monthly_share) END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: yearly_conversion_rate_prior {
+    group_label: "Plan Frequency"
+    label: "Yearly Conversion Rate (Prior Period)"
+    description: "Prior-period yearly-plan conversions divided by all prior-period entries."
+    type: number
+    sql: 1.0 * ${yearly_conversions_prior} / NULLIF(${entries_prior}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: yearly_share_prior {
+    group_label: "Plan Frequency"
+    label: "Yearly Share of Conversions (Prior Period)"
+    description: "Share of prior-period conversions with a known plan that chose Yearly (Yearly / (Monthly + Yearly)). Monthly share = 100% minus this. Also called: annual mix, plan mix."
+    type: number
+    sql: 1.0 * ${yearly_conversions_prior} / NULLIF(${monthly_conversions_prior} + ${yearly_conversions_prior}, 0) ;;
+    value_format_name: percent_2
+  }
+
+  measure: yearly_share_change_pp {
+    group_label: "Plan Frequency"
+    label: "Yearly Share of Conversions Change in Percentage Points"
+    description: "Current minus prior Yearly Share of Conversions, in percentage points. Positive means the mix shifted toward yearly plans (e.g. after the 2026-12-08 price change)."
+    type: number
+    sql: 100.0 * (${yearly_share_current} - ${yearly_share_prior}) ;;
+    value_format_name: decimal_2
+  }
+
+  measure: monthly_conversions {
+    group_label: "Plan Frequency"
+    label: "Monthly Conversions"
+    description: "Conversions on the monthly plan for any grouping, e.g. Entry Date or Day of Period with Period pivoted. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Monthly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN ${TABLE}.est_monthly_share END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: yearly_conversions {
+    group_label: "Plan Frequency"
+    label: "Yearly Conversions"
+    description: "Conversions on the yearly plan for any grouping, e.g. Entry Date or Day of Period with Period pivoted. Vizio TV records no plan, so its orders are split using the other platforms' monthly/yearly mix in the same period (an estimate). Ignores Plan Frequency Filter, since the plan is already part of the measure."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Yearly' THEN ${user_pk} END)
+      + COALESCE(SUM(CASE WHEN ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.step_number = 1 AND ${TABLE}.platform = 'Vizio TV' THEN (1 - ${TABLE}.est_monthly_share) END), 0) ;;
+    value_format_name: decimal_0
+  }
+
+  measure: unknown_plan_conversions {
+    group_label: "Plan Frequency"
+    label: "Unknown Plan Conversions"
+    description: "Conversions with no recorded plan, excluding Vizio TV (which is split into Monthly and Yearly by estimate). Mostly web rejoins."
+    type: number
+    sql: COUNT(DISTINCT CASE WHEN ${TABLE}.order_completed_at IS NOT NULL AND ${TABLE}.platform <> 'Vizio TV' AND ${TABLE}.plan_frequency = 'Unknown' THEN ${user_pk} END) ;;
+    value_format_name: decimal_0
   }
 
   # ---------------------------------------------------------------------------
