@@ -78,6 +78,18 @@ view: paypal_old {
       , fee
       , 'paypal' as payment_gateway
       , type as payment_description from `up-faith-and-family-216419.customers.paypal-recon-payout-10-2026-v2`
+      UNION ALL
+      SELECT DISTINCT
+      To_Email_Address as email
+      , date(_Date_) as charge_created
+      , 'charge' as reporting_category
+      , Reference_Txn_ID as source_id
+      , Transaction_ID as transaction_id
+      , Gross
+      , fee
+      , 'paypal' as payment_gateway
+      , type as payment_description from
+      `up-faith-and-family-216419.customers.paypal_payout_recon_11_2026`
 
 
       ),
