@@ -17,7 +17,7 @@ apple AS (
             END AS billing_period,
             paying_subscribers
         FROM http_api.subscription_summary_daily
-        WHERE date("date") >= (select * from backfill_cfg)
+        WHERE date("date") >= (select * from backfill_cfg)-30
       ),
           new_apple AS (
         SELECT
@@ -43,7 +43,7 @@ apple AS (
             select
             report_date
             from generate_dates
-            where report_date >= (select * from backfill_cfg)),
+            where report_date >= (select * from backfill_cfg)-30),
         new_apple2 as(
             SELECT
               rd.report_date
