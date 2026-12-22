@@ -83,6 +83,11 @@ include: "views/social_performance/social_performance_v2.view.lkml"
 include: "views/hubspot/hubspot_email_activity.view.lkml"
 include: "views/hubspot/hubspot_email_campaigns.view.lkml"
 include: "views/hubspot/hubspot_contacts.view.lkml"
+include: "day_of_web_order_completed_events.view.lkml"
+
+explore: day_of_web_order_completed_events {
+  label: "Day of Web Orders Compleleted"
+}
 
 ###############################################################################
 # HubSpot Email Marketing model
