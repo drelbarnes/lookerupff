@@ -20,8 +20,8 @@ SELECT distinct
         ELSE 'charge_back'
         END as payment_description
         From
-`up-faith-and-family-216419.customers.dispute_report_Aug_Sept_2026`
-where date(Disbursement_Date)>= '2026-09-30'
+`up-faith-and-family-216419.customers.braintree-dispute_report_11_2026`
+where date(Disbursement_Date)< '2026-11-30'
 
 UNION ALL
 SELECT distinct
@@ -38,7 +38,7 @@ SELECT distinct
         ELSE 'charge_back'
         END as payment_description
         From `up-faith-and-family-216419.customers.braintree_dispute_report_11_18_2026`
-        where date(Disbursement_Date)between  '2026-10-01' and '2026-10-29'
+        where date(Disbursement_Date)  >= '2026-10-30'
 
 /*
       UNION ALL
@@ -71,7 +71,7 @@ SELECT distinct
       , 'Braintree' as payment_gateway
       ,Transaction_Type as payment_description
       from `up-faith-and-family-216419.customers.braintree_payout_recon_10_2026`
-     where date(Disbursement_Date) <='2026-10-29'
+     where date(Disbursement_Date) >'2026-10-29'
 
     UNION ALL
     SELECT distinct
@@ -86,8 +86,8 @@ SELECT distinct
       END as fee
       , 'Braintree' as payment_gateway
       ,Transaction_Type as payment_description
-      from `up-faith-and-family-216419.customers.braintree-payout-recon-9-2026`
-     where date(Settlement_Date) >'2026-09-28'
+      from `up-faith-and-family-216419.customers.braintree_payout_recon_11_2026`
+     where date(Disbursement_Date) <'2026-11-30'
 
 
 
@@ -293,11 +293,11 @@ SELECT distinct
   NULL as tax_4,
  content_credit_note_line_items_0_unit_amount as original_amount1,
  content_credit_note_line_items_1_unit_amount as original_amount2,
-  content_invoice_line_items_2_unit_amount as original_amount3,
+  content_credit_note_line_items_2_unit_amount as original_amount3,
   NULL as original_amount4,
   content_credit_note_line_items_0_discount_amount AS discount_amount1,
-  content_invoice_line_items_1_discount_amount  AS discount_amount2,
-  content_invoice_line_items_2_discount_amount AS discount_amount3,
+  content_credit_note_line_items_1_discount_amount  AS discount_amount2,
+  content_credit_note_line_items_2_discount_amount AS discount_amount3,
   NULL AS discount_amount4,
   content_credit_note_amount_refunded as total_amount,
   content_customer_payment_method_reference_id

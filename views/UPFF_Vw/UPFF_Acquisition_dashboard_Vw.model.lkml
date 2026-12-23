@@ -23,7 +23,7 @@ include: "/views/UPFF_Vw/post_trial_refund.view.lkml"
 include: "/views/UPFF_Vw/roku.view.lkml"
 include: "/views/UPFF_Vw/paused.view.lkml"
 include: "/views/UPFF_Vw/churn.view.lkml"
-include: "/views/UPFF_Vw/ltv_cpa.view.lkml"
+include: "/views/UPFF_Vw/ltv_cpa_upff.view.lkml"
 include: "/views/UPFF_Vw/watch_time.view.lkml"
 include: "/views/UPFF_Vw/monthly_report.view.lkml"
 include: "/views/UPFF_Vw/daily_spend.view.lkml"
@@ -117,6 +117,7 @@ explore: paused_dates {
 }
 
 explore: ltv_cpa {
+  from: ltv_cpa_upff
   label: "UPFF V2 LTV CPA"
 }
 

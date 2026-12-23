@@ -76,7 +76,7 @@ UNION ALL
 SELECT report_date, 'yearly'  AS billing_period, total_paid_subs_yearly  AS paid_subscribers
 FROM result;;
 
-    sql_trigger_value: SELECT TO_CHAR( DATEADD(minute, -635, GETDATE()), 'YYYY-MM-DD');;
+    sql_trigger_value: SELECT TO_CHAR( DATEADD(minute, -605, GETDATE()), 'YYYY-MM-DD');;
     #sql_trigger_value:  SELECT TO_CHAR(DATE_TRUNC('day', CURRENT_TIMESTAMP) + INTERVAL '9 hours 45 minutes', 'YYYY-MM-DD');;
     distribution: "report_date"
     sortkeys: ["report_date"]
