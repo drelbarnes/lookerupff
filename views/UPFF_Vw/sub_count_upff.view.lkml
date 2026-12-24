@@ -92,7 +92,7 @@ SELECT
     CAST(billing_period AS VARCHAR) AS billing_period,
     CAST(status AS VARCHAR) AS status,
     'AzZmVjUuQo25N2MFb'::VARCHAR AS user_id
-FROM all_rows;
+FROM all_rows
 
 
       ;;

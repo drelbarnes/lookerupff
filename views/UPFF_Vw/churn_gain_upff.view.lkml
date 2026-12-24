@@ -397,8 +397,7 @@ UNION ALL
 
     select * from result
       ;;
-    sql_trigger_value:
-    SELECT TO_CHAR(
+
 sql_trigger_value: SELECT TO_CHAR(DATEADD(minute, -630, GETDATE()), 'YYYY-MM-DD') ;;
     distribution: "report_date"
     sortkeys: ["report_date"]
